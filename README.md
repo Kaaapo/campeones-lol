@@ -23,8 +23,6 @@ npm run preview   # sirve la versión compilada
 
 La página está publicada en GitHub Pages: https://kaaapo.github.io/campeones-lol/. Cada `push` a `main` la compila y la vuelve a publicar (`.github/workflows/pages.yml`).
 
-`tunel.ps1` publica la versión compilada por un túnel rápido de Cloudflare para compartirla con un enlace temporal.
-
 ## Cómo está armado
 
 Es una sola plantilla (`index.html`) sin textos fijos. Todo lo que se ve sale de un objeto de datos por campeón (`src/champions/`), tipado en `types.ts`.

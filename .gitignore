@@ -3,3 +3,4 @@ dist
 scripts/.cache
 tunel.log
 url.txt
+tunel.ps1
