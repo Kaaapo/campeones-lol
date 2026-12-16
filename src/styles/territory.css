@@ -1,0 +1,686 @@
+/* ───────────── Territorio: las Islas de la Sombra ───────────── */
+.territory {
+  position: relative;
+  z-index: 2;
+}
+
+/* Cabecera con el paisaje oficial de las Islas (imagen y, encima, su video). */
+.territory__banner {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  align-items: end;
+  min-height: clamp(30rem, 88svh, 52rem);
+  overflow: clip;
+}
+
+.territory__media {
+  position: absolute;
+  inset: -9% 0;
+  z-index: -2;
+  will-change: transform;
+}
+
+.territory__media picture,
+.territory__media img,
+.territory__media video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.territory__media video {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 1.4s ease;
+}
+
+.territory__media video.is-on {
+  opacity: 1;
+}
+
+.territory__shade {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(to bottom, var(--abyss) 0%, transparent 26%),
+    linear-gradient(to top, var(--abyss) 2%, rgb(var(--abyss-rgb) / 0.7) 34%, transparent 72%);
+}
+
+.territory__head {
+  width: min(100% - var(--gutter) * 2, 52rem);
+  margin-inline: auto;
+  padding-bottom: clamp(2.5rem, 7vw, 5rem);
+  text-align: center;
+}
+
+.territory__head .eyebrow {
+  justify-content: center;
+}
+
+.territory__head .eyebrow::after {
+  content: '';
+  flex: none;
+  width: 2.6em;
+  height: 1px;
+  background: currentColor;
+}
+
+.territory__head .title {
+  margin-bottom: 1.5rem;
+}
+
+.territory__head .lead {
+  margin: 0;
+}
+
+.territory__crest {
+  width: clamp(4.5rem, 8vw, 6.5rem);
+  margin: 0 auto 1.2rem;
+  filter: drop-shadow(0 0 22px rgb(var(--mist-rgb) / 0.55));
+}
+
+.territory__body {
+  padding-top: clamp(3rem, 7vw, 6rem);
+}
+
+/* ───────────── Atlas ───────────── */
+.atlas {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: clamp(2rem, 5vw, 5rem);
+  align-items: center;
+}
+
+.atlas__map {
+  position: relative;
+}
+
+/* Esquinas del marco, como en una carta náutica. */
+.atlas__map::before,
+.atlas__map::after {
+  content: '';
+  position: absolute;
+  z-index: 3;
+  width: 1.8rem;
+  height: 1.8rem;
+  border: 2px solid var(--mist);
+  pointer-events: none;
+}
+
+.atlas__map::before {
+  top: -0.5rem;
+  left: -0.5rem;
+  border-right: 0;
+  border-bottom: 0;
+}
+
+.atlas__map::after {
+  right: -0.5rem;
+  bottom: 1.55rem;
+  border-top: 0;
+  border-left: 0;
+}
+
+.atlas__view {
+  position: relative;
+  aspect-ratio: 2048 / 1392;
+  overflow: hidden;
+  border: 1px solid var(--line-strong);
+  background: var(--ink);
+}
+
+/* Regla graduada en los bordes del mapa. */
+.atlas__view::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background:
+    repeating-linear-gradient(90deg, rgb(var(--bright-rgb) / 0.5) 0 1px, transparent 1px 5%) top / 100% 6px no-repeat,
+    repeating-linear-gradient(90deg, rgb(var(--bright-rgb) / 0.5) 0 1px, transparent 1px 5%) bottom / 100% 6px no-repeat,
+    repeating-linear-gradient(0deg, rgb(var(--bright-rgb) / 0.5) 0 1px, transparent 1px 7.35%) left / 6px 100% no-repeat,
+    repeating-linear-gradient(0deg, rgb(var(--bright-rgb) / 0.5) 0 1px, transparent 1px 7.35%) right / 6px 100% no-repeat;
+  box-shadow: inset 0 0 70px 10px rgb(var(--abyss-rgb) / 0.75);
+  pointer-events: none;
+}
+
+.atlas__world {
+  position: absolute;
+  inset: 0;
+  will-change: transform;
+}
+
+.atlas__world picture,
+.atlas__world > picture img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Remolino de Niebla Negra girando sobre las Islas. */
+.atlas__mist {
+  position: absolute;
+  width: 17%;
+  aspect-ratio: 1;
+  margin: -8.5% 0 0 -8.5%;
+  border-radius: 50%;
+  background: conic-gradient(
+    from 0deg,
+    transparent,
+    rgb(var(--mist-rgb) / 0.5) 18%,
+    transparent 38%,
+    rgb(var(--bright-rgb) / 0.34) 58%,
+    transparent 78%,
+    rgb(var(--mist-rgb) / 0.4) 92%,
+    transparent
+  );
+  -webkit-mask: radial-gradient(closest-side, transparent 16%, #000 42%, transparent 100%);
+  mask: radial-gradient(closest-side, transparent 16%, #000 42%, transparent 100%);
+  animation: swirl 16s linear infinite;
+  pointer-events: none;
+}
+
+@keyframes swirl {
+  to {
+    transform: rotate(-360deg);
+  }
+}
+
+.atlas__route {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.atlas__route path {
+  fill: none;
+  stroke: var(--mist-bright);
+  stroke-width: 0.28;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+}
+
+.atlas__note {
+  position: absolute;
+  transform: translate(-100%, -50%);
+  pointer-events: none;
+}
+
+.atlas__note span {
+  display: block;
+  transform-origin: 100% 50%;
+  font-family: var(--font-display);
+  font-size: 0.6rem;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--mist-bright);
+  text-shadow: 0 0 8px var(--abyss), 0 0 2px var(--abyss);
+}
+
+.atlas__note span::after {
+  content: ' →';
+}
+
+/* Emblemas de región */
+.pin {
+  position: absolute;
+  z-index: 1;
+  width: 0;
+  height: 0;
+}
+
+.pin__body {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: grid;
+  justify-items: center;
+  width: 6rem;
+  margin: -1.1rem 0 0 -3rem;
+  transform-origin: 50% 1.1rem; /* el centro del emblema */
+}
+
+.pin:focus-visible {
+  outline: none;
+}
+
+.pin:focus-visible img {
+  outline: 2px solid var(--mist-bright);
+  outline-offset: 3px;
+  border-radius: 50%;
+}
+
+.pin img {
+  width: 2.2rem;
+  height: 2.2rem;
+  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.8));
+  transition:
+    transform 0.5s var(--ease-out),
+    filter 0.3s;
+}
+
+.pin__name {
+  margin-top: 0.15rem;
+  font-family: var(--font-display);
+  font-size: 0.55rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--bone);
+  text-shadow: 0 0 6px var(--abyss), 0 0 2px var(--abyss), 0 1px 2px var(--abyss);
+  opacity: 0.75;
+  transition:
+    opacity 0.3s,
+    color 0.3s;
+}
+
+.pin:hover img,
+.pin:focus-visible img,
+.pin[aria-pressed='true'] img {
+  transform: scale(1.25);
+  filter: drop-shadow(0 0 10px var(--mist));
+}
+
+.pin:hover .pin__name,
+.pin[aria-pressed='true'] .pin__name {
+  opacity: 1;
+  color: var(--mist-bright);
+}
+
+.pin--home {
+  z-index: 2;
+}
+
+.pin--home .pin__body {
+  margin-top: -1.6rem;
+  transform-origin: 50% 1.6rem;
+}
+
+.pin--home img {
+  width: 3.2rem;
+  height: 3.2rem;
+  filter: drop-shadow(0 0 12px var(--mist));
+}
+
+.pin--home .pin__name {
+  font-size: 0.66rem;
+  opacity: 1;
+  color: var(--mist-bright);
+}
+
+/* Aros que laten sobre las Islas */
+.pin--home .pin__body::before,
+.pin--home .pin__body::after {
+  content: '';
+  position: absolute;
+  top: 1.6rem;
+  left: 50%;
+  width: 3rem;
+  height: 3rem;
+  margin: -1.5rem 0 0 -1.5rem;
+  border: 1px solid var(--mist);
+  border-radius: 50%;
+  pointer-events: none;
+  animation: ping 2.4s var(--ease-out) infinite;
+}
+
+.pin--home .pin__body::after {
+  animation-delay: 1.2s;
+}
+
+.atlas__compass {
+  position: absolute;
+  left: 0.9rem;
+  bottom: 0.9rem;
+  z-index: 3;
+  width: clamp(2.6rem, 5vw, 3.8rem);
+  overflow: visible;
+  opacity: 0.85;
+  pointer-events: none;
+}
+
+.atlas__compass circle {
+  fill: rgb(var(--abyss-rgb) / 0.5);
+  stroke: var(--line-strong);
+}
+
+.atlas__compass path {
+  fill: var(--mist);
+  opacity: 0.85;
+}
+
+.atlas__compass path + path {
+  fill: var(--mist-deep);
+}
+
+.atlas__compass text {
+  fill: var(--mist-bright);
+  font-family: var(--font-display);
+  font-size: 9px;
+  font-weight: 700;
+}
+
+.atlas__zoom {
+  position: absolute;
+  top: 0.9rem;
+  right: 0.9rem;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.5rem 0.9rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: rgb(var(--abyss-rgb) / 0.72);
+  font-family: var(--font-display);
+  font-size: 0.62rem;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--bone);
+  transition:
+    border-color 0.3s,
+    background-color 0.3s;
+}
+
+.atlas__zoom:hover,
+.atlas__zoom[aria-pressed='true'] {
+  border-color: var(--mist);
+  background: rgb(var(--deep-rgb) / 0.75);
+}
+
+.atlas__zoom svg {
+  width: 0.95rem;
+  fill: none;
+  stroke: var(--mist);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.atlas__caption {
+  margin: 0.7rem 0 0;
+  font-size: 0.74rem;
+  opacity: 0.7;
+}
+
+/* Ficha de la región señalada */
+.region {
+  display: flex;
+  align-items: center;
+  gap: 1.2rem;
+  margin-bottom: 1.8rem;
+  padding: 1.2rem 0;
+  border-block: 1px solid var(--line);
+}
+
+.region__crest {
+  flex: none;
+  width: 4.2rem;
+  height: 4.2rem;
+  filter: drop-shadow(0 0 14px rgb(var(--mist-rgb) / 0.45));
+}
+
+/* Las fichas de todas las regiones comparten la misma celda de la rejilla: el
+   bloque mide siempre lo que la más alta, así que al pasar de una región a
+   otra no cambia de alto y nada de alrededor se mueve. Solo se ve la activa. */
+.region__cards {
+  flex: 1;
+  display: grid;
+}
+
+.region__card {
+  grid-area: 1 / 1;
+  align-self: center;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(8px);
+  transition:
+    opacity 0.3s,
+    visibility 0.3s,
+    transform 0.5s var(--ease-out);
+}
+
+.region__card.is-active {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+}
+
+.region__name {
+  margin-bottom: 0.35rem;
+  font-size: clamp(1.25rem, 1rem + 1vw, 1.75rem);
+}
+
+.region__text {
+  margin: 0;
+  font-size: 0.95em;
+  line-height: 1.5;
+}
+
+.atlas__hint {
+  margin: 0;
+  font-size: 0.82rem;
+  opacity: 0.8;
+}
+
+@media (hover: none) {
+  .atlas__hint {
+    display: none;
+  }
+}
+
+/* ───────────── Lugares ───────────── */
+.subtitle {
+  display: flex;
+  align-items: center;
+  gap: 1.2rem;
+  margin: clamp(3.5rem, 8vw, 6.5rem) 0 clamp(1.5rem, 3vw, 2.4rem);
+  font-size: clamp(1.3rem, 1rem + 1.5vw, 2.1rem);
+}
+
+.subtitle::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, var(--line-strong), transparent);
+}
+
+.places {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(0.9rem, 2vw, 1.5rem);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.place {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  background: var(--ink);
+}
+
+.place picture,
+.place img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.place img {
+  transition: transform 1.6s var(--ease-out);
+}
+
+.place:hover img {
+  transform: scale(1.07);
+}
+
+.place::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgb(var(--abyss-rgb) / 0.94) 4%, rgb(var(--abyss-rgb) / 0.5) 38%, transparent 66%);
+  pointer-events: none;
+}
+
+.place__body {
+  position: absolute;
+  inset: auto 0 0;
+  z-index: 1;
+  padding: clamp(1rem, 2.4vw, 1.8rem);
+}
+
+.place__tag {
+  margin: 0 0 0.3rem;
+  font-family: var(--font-display);
+  font-size: 0.62rem;
+  font-weight: 600;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--mist);
+}
+
+.place__title {
+  margin: 0 0 0.45rem;
+  font-family: var(--font-display);
+  font-size: clamp(1.15rem, 0.9rem + 1.2vw, 1.8rem);
+  font-weight: 600;
+  line-height: 1.1;
+}
+
+.place__text {
+  max-width: 34rem;
+  margin: 0;
+  font-size: 0.9em;
+  line-height: 1.5;
+  color: #b9c9c5;
+}
+
+/* ───────────── Quienes las rondan ───────────── */
+.dwellers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.7rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dweller {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.35rem 1.1rem 0.35rem 0.35rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: rgb(var(--panel-rgb) / 0.6);
+  font-family: var(--font-display);
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  transition:
+    border-color 0.3s,
+    transform 0.5s var(--ease-out);
+}
+
+.dweller:hover {
+  border-color: var(--mist);
+  transform: translateY(-3px);
+}
+
+.dweller img {
+  width: 2.6rem;
+  height: 2.6rem;
+  border-radius: 50%;
+}
+
+.dweller--king {
+  border-color: var(--mist);
+  color: var(--mist-bright);
+  box-shadow: 0 0 24px -6px rgb(var(--mist-rgb) / 0.6);
+}
+
+@media (max-width: 900px) {
+  .atlas {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 760px) {
+  .places {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .place {
+    aspect-ratio: 4 / 3;
+  }
+
+  /* En pantallas chicas solo se rotulan las Islas y la región señalada. */
+  .pin__name {
+    display: none;
+  }
+
+  .pin--home .pin__name,
+  .pin[aria-pressed='true'] .pin__name {
+    display: block;
+  }
+
+  .pin img {
+    width: 1.7rem;
+    height: 1.7rem;
+  }
+
+  .pin__body {
+    margin-top: -0.85rem;
+    transform-origin: 50% 0.85rem;
+  }
+
+  .pin--home img {
+    width: 2.4rem;
+    height: 2.4rem;
+  }
+
+  .pin--home .pin__body {
+    margin-top: -1.2rem;
+    transform-origin: 50% 1.2rem;
+  }
+
+  .pin--home .pin__body::before,
+  .pin--home .pin__body::after {
+    top: 1.2rem;
+  }
+
+  .atlas__zoom {
+    top: 0.6rem;
+    right: 0.6rem;
+    padding: 0.4rem 0.7rem;
+    font-size: 0.56rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .atlas__mist,
+  .pin--home .pin__body::before,
+  .pin--home .pin__body::after {
+    animation: none;
+  }
+}
+
+/* Las Islas quedan cerca del borde este: su rótulo se corre hacia dentro del mapa. */
+.pin--home .pin__name {
+  transform: translateX(-36%);
+}

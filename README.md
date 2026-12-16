@@ -1,0 +1,146 @@
+# Campeones de League of Legends: Viego, Zoe y Zeri
+
+Una página por campeón, con selector para pasar de uno a otro. Cada campeón tiene su tema: colores, tipografía, decoración, escena animada, ambiente sonoro, territorio y música. Proyecto universitario.
+
+| Campeón | Dirección | Tema |
+| --- | --- | --- |
+| Viego, el Rey Arruinado | `/` | Gótico y espectral: verde niebla, Cinzel, esquinas en escuadra |
+| Zoe, el Aspecto del Crepúsculo | `/?campeon=zoe` | Crepúsculo y estrellas: rosa y violeta, Fredoka, formas redondeadas |
+| Zeri, la Chispa de Zaun | `/?campeon=zeri` | Eléctrica e industrial: verde lima, Oxanium, esquinas recortadas |
+
+## Cómo ejecutarlo
+
+Requiere Node.js 20 o superior.
+
+```bash
+npm install
+npm run dev       # servidor de desarrollo
+npm run build     # revisa tipos y compila a dist/
+npm run preview   # sirve la versión compilada
+```
+
+`npm run assets` vuelve a descargar y optimizar el arte (necesita `ffmpeg`). No hace falta correrlo: los archivos ya optimizados están en `public/`. Acepta un campeón o `shared` para regenerar solo una parte: `npm run assets -- zoe`.
+
+La página está publicada en GitHub Pages: https://kaaapo.github.io/campeones-lol/. Cada `push` a `main` la compila y la vuelve a publicar (`.github/workflows/pages.yml`).
+
+`tunel.ps1` publica la versión compilada por un túnel rápido de Cloudflare para compartirla con un enlace temporal.
+
+## Cómo está armado
+
+Es una sola plantilla (`index.html`) sin textos fijos. Todo lo que se ve sale de un objeto de datos por campeón (`src/champions/`), tipado en `types.ts`.
+
+1. Un script pequeño en el `<head>` lee `?campeon=` y anota el campeón en `<html data-champion="…">` antes de pintar nada. Con eso el tema de color y la tipografía son los correctos desde el primer fotograma, y solo se precargan la imagen y la fuente de ese campeón.
+2. `src/styles/champions.css` redefine las variables de tema según ese atributo.
+3. `src/modules/content.ts` rellena la plantilla con los datos, y el resto de módulos arma cada sección.
+
+Cambiar de campeón es navegar a la misma página con otro parámetro. Para que no se sienta como un salto, un telón del color del campeón elegido cubre la pantalla al salir, y la página nueva arranca tapada por ese telón y lo levanta al estar lista.
+
+### Añadir un campeón
+
+1. Agregar su configuración de recursos en `scripts/assets.mjs` y correr `npm run assets -- <id>`.
+2. Crear `src/champions/<id>.ts` con sus datos y registrarlo en `src/champions/index.ts` y en `ChampionId`.
+3. Darle un tema en `src/styles/champions.css`, una escena en `src/modules/scenes.ts` y su nombre en el script del `<head>`.
+
+## Tecnologías
+
+| Pieza | Para qué |
+| --- | --- |
+| TypeScript | Lenguaje de todo el código, en modo estricto |
+| Vite | Servidor de desarrollo y compilación |
+| GSAP (ScrollTrigger, SplitText) | Animaciones ligadas al scroll y de texto |
+| Lenis | Scroll suave |
+| WebGL | Niebla de la portada y aspectos en movimiento, con sombreadores escritos a mano |
+| Web Audio | Ambiente sonoro sintetizado y efectos |
+| sharp y ffmpeg | Optimización de imágenes, videos y audio (solo al preparar recursos) |
+
+## Estructura
+
+```
+index.html              Plantilla de la página (sin textos fijos)
+src/
+  main.ts               Punto de entrada: orden de arranque
+  data.ts               Datos compartidos: regiones del mapa y parche
+  champions/
+    types.ts            La forma de un campeón
+    viego.ts zoe.ts zeri.ts
+    index.ts            Registro y campeón actual
+  modules/
+    content.ts          Rellena la plantilla con los datos del campeón
+    selector.ts         Selector de campeón y telón de cambio
+    scenes.ts           Escena fijada de cada campeón
+    abilities.ts        Selector de habilidades y video
+    skins.ts            Galería de aspectos
+    living.ts           Aspectos en movimiento (video oficial o sombreador)
+    territory.ts        Mapa de Runaterra, lugares y campeones de la región
+    music.ts            Tema oficial: solo música, video en su sección o en ventana pequeña
+    audio.ts            Botón de sonido, voz y efectos
+    soundscape.ts       Ambiente sintetizado con Web Audio
+    mist.ts             Niebla de la portada en WebGL
+    motion.ts           Scroll suave y animaciones
+    dom.ts              Utilidades
+  styles/
+    base.css            Variables, base, barra y pie
+    sections.css        Secciones
+    effects.css         Efectos, sonido y música
+    territory.css       Territorio
+    champions.css       Un tema por campeón, selector y telón
+scripts/assets.mjs      Descarga y optimiza el arte
+public/
+  img/<campeón>/        Portada, aspectos, habilidades, región
+  img/shared/           Mapa, emblemas de región e iconos de campeones
+  video/<campeón>/      Habilidades, región y splash animado
+  audio/<campeón>/      Voz y sello de selección
+```
+
+## Qué cambia de un campeón a otro
+
+- **Tema visual:** colores, tipografía de títulos, forma de las esquinas (rectas, redondeadas o recortadas), fondo (niebla, cielo de estrellas o rejilla de circuito) y cursor.
+- **Portada:** su arte, la niebla con sus colores y el ángulo del tajo de luz de la entrada.
+- **Escena fijada:** a Viego se le parte el corazón y llega «La Ruina»; a Zoe se le abre un portal y la estrella se cuela por él; el rayo de Zeri se carga hasta descargarse.
+- **Contenido:** cita, biografía, historia en cinco capítulos, habilidades con sus videos, atributos y aspectos.
+- **Territorio:** las Islas de la Sombra, Targón o Zaun, con su paisaje, su ubicación en el mapa de Runaterra, cuatro lugares y los campeones de la región.
+- **Sonido:** ambiente propio (viento y espectros, campanillas, o zumbido eléctrico y chispazos), su voz y su tema oficial.
+
+## Secciones
+
+- **Portada:** entrada con un tajo de luz, título letra por letra y niebla que se aparta con el cursor.
+- **Campeón:** su cita, que se enciende palabra por palabra, su biografía y su ficha.
+- **Escena fijada:** avanza con el scroll.
+- **Historia:** línea de tiempo que se dibuja al bajar.
+- **Territorio:** mapa oficial de Runaterra con el emblema de cada región. La posición de cada emblema es el centro de la máscara de terreno oficial de esa región. Al pasar por un emblema, la ficha de al lado dice qué región es; todas las fichas ocupan la misma celda, así que nada se mueve al cambiar. Un botón acerca el mapa a la región del campeón.
+- **Habilidades:** videos oficiales, atajos Q, W, E y R, destello al cambiar y onda de choque en la definitiva.
+- **Atributos:** valoraciones y atributos base con contadores animados.
+- **Aspectos:** barrido con un filo de luz; cada aspecto tiñe la sección con su color y cobra movimiento (video oficial si lo tiene, o un sombreador WebGL que hace ondular y latir las zonas brillantes).
+- **Banda sonora:** el botón «Tema» de la barra solo hace sonar la música; el video está en su sección y puede pasar a una ventana pequeña flotante. Es un único reproductor que nunca se mueve dentro del documento (la ventana pequeña es el mismo elemento con `position: fixed`), así que la música no se corta. Tiene control de volumen en la barra y en la sección.
+- **Cambia de campeón:** acceso directo a los otros dos.
+
+## Rendimiento
+
+Medido con Lighthouse sobre la versión compilada, en las tres páginas:
+
+| | Rendimiento | Accesibilidad | Buenas prácticas | SEO |
+| --- | --- | --- | --- | --- |
+| Escritorio | 100 | 100 | 100 | 100 |
+| Móvil | ~90 | 100 | 100 | 100 |
+
+El valor de móvil varía entre 87 y 95 según la corrida y la carga del equipo al medir.
+
+Decisiones que lo sostienen:
+
+- Imágenes en AVIF y WebP, en varios anchos; el navegador descarga la más liviana que le sirve.
+- Solo se precargan la imagen de portada y la tipografía del campeón de la página; el resto carga de forma diferida.
+- Los videos solo se descargan al acercarse a su sección.
+- Las animaciones mueven únicamente `transform` y `opacity`, que no obligan a recalcular el diseño.
+- El arranque está repartido en pasos pequeños, cediendo el control al navegador entre uno y otro.
+- Los sombreadores WebGL se compilan en segundo plano y se detienen cuando no están en pantalla.
+- El sonido y YouTube no cuestan nada al cargar: se crean con el primer clic.
+- Tipografías alojadas en el propio sitio.
+- Si el sistema pide reducir el movimiento, la página se muestra estática y completa.
+
+## Créditos y aviso legal
+
+Arte, videos, voces y sellos sonoros, textos de habilidades, citas y biografías cortas: Riot Games, obtenidos de Data Dragon, Community Dragon y el Universo de League of Legends. El mapa de Runaterra y los emblemas de región vienen del mapa interactivo oficial (map.leagueoflegends.com); los paisajes e ilustraciones de cada región, de su ficha en el Universo. La música se reproduce incrustada desde canales oficiales de League of Legends en YouTube; no se copia.
+
+Son redacción propia, basada en las biografías oficiales: los capítulos de la historia de cada campeón, las frases de la escena fijada, los títulos de sección y las frases que ubican cada región en el mapa.
+
+Proyecto sin fines de lucro. No está respaldado por Riot Games y no refleja los puntos de vista ni las opiniones de Riot Games ni de ninguna persona involucrada oficialmente en la producción o gestión de las propiedades de Riot Games. League of Legends y Riot Games son marcas comerciales o marcas registradas de Riot Games, Inc.

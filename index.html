@@ -1,0 +1,439 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Viego, el Rey Arruinado · League of Legends</title>
+    <meta
+      name="description"
+      content="Historia, territorio, habilidades, atributos y aspectos de Viego, Zoe y Zeri, campeones de League of Legends. Proyecto universitario."
+    />
+    <meta name="theme-color" content="#03080a" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+
+    <!-- Tipografía de título de cada campeón. Solo se precarga la que toca:
+         el script de abajo le quita el `media="not all"` a la del campeón elegido. -->
+    <link rel="preload" as="font" type="font/woff2" crossorigin media="not all" data-font="viego" href="/node_modules/@fontsource-variable/cinzel/files/cinzel-latin-wght-normal.woff2" />
+    <link rel="preload" as="font" type="font/woff2" crossorigin media="not all" data-font="zoe" href="/node_modules/@fontsource-variable/fredoka/files/fredoka-latin-wght-normal.woff2" />
+    <link rel="preload" as="font" type="font/woff2" crossorigin media="not all" data-font="zeri" href="/node_modules/@fontsource-variable/oxanium/files/oxanium-latin-wght-normal.woff2" />
+
+    <script>
+      // Se ejecuta antes de pintar nada: decide qué campeón es esta página
+      // (?campeon=zoe) y deja listos su tema de color, su título y sus precargas.
+      (function () {
+        var names = {
+          viego: 'Viego, el Rey Arruinado',
+          zoe: 'Zoe, el Aspecto del Crepúsculo',
+          zeri: 'Zeri, la Chispa de Zaun',
+        };
+        var id = new URLSearchParams(location.search).get('campeon');
+        if (!names[id]) id = 'viego';
+        var root = document.documentElement;
+        root.dataset.champion = id;
+        document.title = names[id] + ' · League of Legends';
+
+        // Las animaciones solo se preparan si la persona no pidió reducir el movimiento.
+        if (!matchMedia('(prefers-reduced-motion: reduce)').matches) root.classList.add('motion');
+
+        // Si se viene de elegir campeón, la página arranca tapada por el telón.
+        try {
+          if (sessionStorage.getItem('llegada')) {
+            sessionStorage.removeItem('llegada');
+            root.classList.add('arriving');
+          }
+        } catch (error) {}
+
+        var hero = document.createElement('link');
+        hero.rel = 'preload';
+        hero.as = 'image';
+        hero.type = 'image/avif';
+        hero.href = 'img/' + id + '/hero-1440.avif';
+        hero.imageSrcset = [960, 1440, 1900]
+          .map(function (w) {
+            return 'img/' + id + '/hero-' + w + '.avif ' + w + 'w';
+          })
+          .join(', ');
+        hero.imageSizes = '100vw';
+        hero.fetchPriority = 'high';
+        document.head.appendChild(hero);
+
+        var font = document.querySelector('link[data-font="' + id + '"]');
+        if (font) font.media = 'all';
+      })();
+    </script>
+    <script type="module" src="/src/main.ts"></script>
+  </head>
+  <body>
+    <a class="skip" href="#campeon">Saltar al contenido</a>
+    <div class="backdrop" aria-hidden="true"></div>
+    <div class="glow" aria-hidden="true"></div>
+    <div class="cursor cursor--ring" aria-hidden="true" data-cursor-ring><i></i></div>
+    <div class="cursor cursor--dot" aria-hidden="true" data-cursor-dot><i></i></div>
+
+    <!-- Telón del cambio de campeón -->
+    <div class="curtain" aria-hidden="true" data-curtain><p data-curtain-name></p></div>
+
+    <header class="nav" data-nav>
+      <button class="nav__brand" type="button" aria-haspopup="dialog" data-picker-open>
+        <img width="96" height="96" alt="" data-t-icon />
+        <span data-t="name"></span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+      </button>
+      <nav class="nav__links" aria-label="Secciones">
+        <a href="#campeon">Campeón</a>
+        <a href="#historia">Historia</a>
+        <a href="#territorio">Territorio</a>
+        <a href="#habilidades">Habilidades</a>
+        <a href="#aspectos">Aspectos</a>
+      </nav>
+      <button class="sound" type="button" aria-pressed="false" data-sound>
+        <span class="sound__bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+        <span class="sound__label">Sonido</span>
+      </button>
+      <div class="theme" data-theme>
+        <button class="sound sound--music" type="button" aria-pressed="false" aria-label="Tema oficial: reproducir o pausar la música" data-music-toggle>
+          <svg class="sound__note" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l11-2v13" /><circle cx="6.5" cy="18" r="2.5" /><circle cx="17.5" cy="16" r="2.5" /></svg>
+          <span class="sound__label">Tema</span>
+        </button>
+        <!-- Volumen del tema: aparece al pasar por el botón o al empezar a sonar -->
+        <div class="volume volume--pop" data-volume>
+          <button class="volume__mute" type="button" aria-label="Silenciar el tema" aria-pressed="false" data-volume-mute>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z" /><path class="volume__waves" d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11" /><path class="volume__cross" d="m15.5 9.5 5 5m0-5-5 5" /></svg>
+          </button>
+          <input type="range" min="0" max="100" step="1" value="70" aria-label="Volumen del tema" data-volume-range />
+          <output data-volume-value>70</output>
+        </div>
+      </div>
+      <div class="nav__progress" data-progress aria-hidden="true"></div>
+    </header>
+
+    <main>
+      <!-- Portada -->
+      <section class="hero" id="inicio">
+        <div class="hero__media" data-hero-media></div>
+        <div class="hero__shade" aria-hidden="true"></div>
+        <canvas class="hero__mist" data-mist aria-hidden="true"></canvas>
+        <div class="hero__flash" aria-hidden="true"></div>
+        <div class="hero__slash" aria-hidden="true"></div>
+
+        <div class="hero__content" data-hero-content>
+          <p class="eyebrow" data-hero-fade data-t="hero.eyebrow"></p>
+          <h1 class="hero__title" data-hero-title></h1>
+          <p class="hero__subtitle" data-hero-fade data-t="title"></p>
+          <ul class="hero__meta" data-hero-fade>
+            <li><span>Rol</span><b data-t="hero.role"></b></li>
+            <li><span>Posición</span><b data-t="hero.position"></b></li>
+            <li><span>Dificultad</span><b data-t="hero.difficulty"></b></li>
+          </ul>
+        </div>
+
+        <a class="hero__scroll" href="#campeon" data-hero-fade>
+          <span>Desliza</span>
+          <i aria-hidden="true"></i>
+        </a>
+      </section>
+
+      <!-- El campeón -->
+      <section class="section king" id="campeon" data-section>
+        <figure class="quote">
+          <img class="quote__crown" width="96" height="96" alt="" loading="lazy" data-t-icon />
+          <blockquote class="quote__text" data-quote data-t="quote"></blockquote>
+          <figcaption class="quote__author" data-reveal data-t="name"></figcaption>
+          <button class="voice" type="button" data-voice data-reveal>
+            <span class="voice__icon" aria-hidden="true"></span>
+            <span data-voice-label></span>
+          </button>
+        </figure>
+
+        <div class="king__grid">
+          <div class="king__lead">
+            <p class="eyebrow" data-reveal data-t="title"></p>
+            <h2 class="title" data-split data-t="about.title"></h2>
+            <p class="lead" data-reveal data-t="about.lead"></p>
+            <p data-reveal data-t="about.body"></p>
+          </div>
+          <dl class="facts" data-facts></dl>
+        </div>
+      </section>
+
+      <!-- Escena fijada que se desarrolla con el scroll (distinta para cada campeón) -->
+      <section class="scene" data-scene>
+        <div class="scene__burst" aria-hidden="true"></div>
+        <div class="scene__stage">
+          <svg class="scene__art" viewBox="0 0 100 100" aria-hidden="true" data-scene-art></svg>
+          <div class="scene__lines">
+            <p class="scene__line scene__line--a" data-t="scene.lineA"></p>
+            <p class="scene__line scene__line--b" data-t="scene.lineB"></p>
+          </div>
+        </div>
+        <p class="scene__word" aria-hidden="true" data-scene-word></p>
+      </section>
+
+      <!-- Historia -->
+      <section class="section story" id="historia" data-section>
+        <header class="heading heading--center">
+          <p class="eyebrow" data-reveal>Historia</p>
+          <h2 class="title" data-split data-t="headings.story"></h2>
+        </header>
+        <div class="story__track">
+          <div class="story__line" aria-hidden="true"><div class="story__line-fill" data-line></div></div>
+          <ol class="story__list" data-chapters></ol>
+        </div>
+      </section>
+
+      <!-- Territorio -->
+      <section class="territory" id="territorio" data-section>
+        <div class="territory__banner">
+          <div class="territory__media" data-territory-media>
+            <video data-territory-video muted loop playsinline preload="none" aria-hidden="true"></video>
+          </div>
+          <div class="territory__shade" aria-hidden="true"></div>
+          <header class="territory__head">
+            <img class="territory__crest" width="128" height="128" alt="" loading="lazy" data-reveal data-territory-crest />
+            <p class="eyebrow" data-reveal>Territorio</p>
+            <h2 class="title" data-split data-t="territory.name"></h2>
+            <p class="lead" data-reveal data-t="territory.lead"></p>
+          </header>
+        </div>
+
+        <div class="section territory__body">
+          <div class="atlas" data-atlas>
+            <div class="atlas__map" data-reveal>
+              <div class="atlas__view">
+                <div class="atlas__world" data-atlas-world>
+                  <picture>
+                    <source type="image/avif" srcset="/img/shared/mapa-1024.avif 1024w, /img/shared/mapa-2048.avif 2048w" sizes="(max-width: 900px) 200vw, 1500px" />
+                    <img
+                      src="/img/shared/mapa-2048.webp"
+                      srcset="/img/shared/mapa-1024.webp 1024w, /img/shared/mapa-2048.webp 2048w"
+                      sizes="(max-width: 900px) 200vw, 1500px"
+                      width="2048"
+                      height="1392"
+                      alt="Mapa de Runaterra: el continente de Valoran al noroeste, Shurima al sur, Jonia al noreste y las Islas de la Sombra al sureste, en mar abierto"
+                      loading="lazy"
+                      decoding="async"
+                    />
+                  </picture>
+                  <i class="atlas__mist" aria-hidden="true" data-atlas-aura></i>
+                  <svg class="atlas__route" viewBox="0 0 100 68" preserveAspectRatio="none" aria-hidden="true" data-atlas-route></svg>
+                  <div data-pins></div>
+                </div>
+                <svg class="atlas__compass" viewBox="0 0 64 64" aria-hidden="true">
+                  <circle cx="32" cy="36" r="17" />
+                  <path d="M32 12 36 36 32 60 28 36Z" />
+                  <path d="M8 36 32 32 56 36 32 40Z" />
+                  <text x="32" y="9" text-anchor="middle">N</text>
+                </svg>
+                <button class="atlas__zoom" type="button" aria-pressed="false" data-atlas-zoom>
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" /><path d="m16 16 5 5M8.5 11h5M11 8.5v5" /></svg>
+                  <span data-atlas-zoom-label>Acercar</span>
+                </button>
+              </div>
+              <p class="atlas__caption">Mapa oficial de Runaterra · Riot Games</p>
+            </div>
+
+            <div class="atlas__info">
+              <p class="eyebrow" data-reveal>¿Dónde queda?</p>
+              <div class="region" aria-live="polite" data-region data-reveal>
+                <img class="region__crest" width="128" height="128" alt="" loading="lazy" data-region-crest />
+                <!-- Todas las fichas ocupan la misma celda: el bloque mide siempre lo
+                     que la más alta y nada se mueve al cambiar de región. -->
+                <div class="region__cards" data-region-cards></div>
+              </div>
+              <div data-territory-paragraphs></div>
+              <p class="atlas__hint" data-reveal>Pasa por los emblemas del mapa para ubicar cada región de Runaterra.</p>
+            </div>
+          </div>
+
+          <h3 class="subtitle" data-reveal data-t="territory.placesTitle"></h3>
+          <ul class="places" data-places></ul>
+
+          <h3 class="subtitle" data-reveal data-t="territory.dwellersTitle"></h3>
+          <ul class="dwellers" data-dwellers></ul>
+        </div>
+      </section>
+
+      <!-- Banda en movimiento (se rellena dos veces para que el bucle no tenga corte) -->
+      <div class="marquee" aria-hidden="true" data-marquee>
+        <div class="marquee__track" data-marquee-track></div>
+      </div>
+
+      <!-- Habilidades -->
+      <section class="section abilities" id="habilidades" data-section>
+        <div class="abilities__grid" data-abilities>
+          <div class="abilities__panel">
+            <header class="heading">
+              <p class="eyebrow" data-reveal>Habilidades</p>
+              <h2 class="title" data-split data-t="headings.abilities"></h2>
+            </header>
+            <div class="abilities__tabs" role="tablist" aria-label="Habilidades" data-tabs></div>
+            <div class="abilities__info" role="tabpanel" id="ability-panel" tabindex="0" data-info>
+              <p class="abilities__kind" data-kind></p>
+              <h3 class="abilities__name" data-name></h3>
+              <div class="abilities__text" data-text></div>
+              <ul class="chips" data-chips></ul>
+            </div>
+            <p class="abilities__hint">Pulsa <kbd>Q</kbd> <kbd>W</kbd> <kbd>E</kbd> <kbd>R</kbd> en tu teclado</p>
+          </div>
+
+          <div class="abilities__screen" data-reveal>
+            <div class="frame">
+              <video
+                class="frame__video"
+                data-video
+                muted
+                loop
+                playsinline
+                preload="none"
+                width="960"
+                height="654"
+                aria-label="Demostración de la habilidad seleccionada"
+              ></video>
+              <div class="frame__clip" aria-hidden="true"><i class="frame__slash" data-slash></i></div>
+              <i class="frame__shock" aria-hidden="true" data-shock></i>
+              <div class="frame__progress" aria-hidden="true"><i data-video-progress></i></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Atributos -->
+      <section class="section stats" id="atributos" data-section>
+        <header class="heading">
+          <p class="eyebrow" data-reveal>Atributos</p>
+          <h2 class="title" data-split data-t="headings.stats"></h2>
+        </header>
+
+        <div class="stats__grid">
+          <ul class="ratings" data-ratings></ul>
+          <ul class="tiles" data-stats></ul>
+        </div>
+        <p class="stats__note" data-reveal>Atributos base a nivel 1 · Parche <span data-patch></span> · Fuente: Data Dragon</p>
+      </section>
+
+      <!-- Aspectos -->
+      <section class="section skins" id="aspectos" data-section>
+        <header class="heading heading--center">
+          <p class="eyebrow" data-reveal>Aspectos</p>
+          <h2 class="title" data-split data-t="headings.skins"></h2>
+        </header>
+
+        <div class="skins__wrap" data-skins>
+          <div class="skins__stage" data-reveal>
+            <div class="skins__view" data-view>
+              <div class="skins__layer" data-layer></div>
+              <div class="skins__layer" data-layer></div>
+              <i class="skins__edge" aria-hidden="true" data-edge></i>
+              <p class="skins__count" aria-hidden="true"><b data-count></b><span data-total></span></p>
+            </div>
+            <div class="skins__caption">
+              <p class="skins__tier" data-tier></p>
+              <h3 class="skins__name" data-skin-name></h3>
+            </div>
+            <div class="skins__arrows">
+              <button class="skins__arrow" type="button" aria-label="Aspecto anterior" data-prev>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 6-6 6 6 6" /></svg>
+              </button>
+              <button class="skins__arrow" type="button" aria-label="Aspecto siguiente" data-next>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m10 6 6 6-6 6" /></svg>
+              </button>
+            </div>
+          </div>
+          <div class="skins__thumbs" data-thumbs></div>
+          <p class="sr-only" aria-live="polite" data-skin-live></p>
+        </div>
+      </section>
+
+      <!-- Banda sonora -->
+      <section class="section music" id="musica" data-section>
+        <header class="heading heading--center">
+          <p class="eyebrow" data-reveal>Banda sonora</p>
+          <h2 class="title" data-split data-t="headings.music"></h2>
+        </header>
+
+        <!-- El reproductor vive aquí. En «modo pequeño» pasa a flotar en una esquina
+             sin recargarse, y este hueco conserva su sitio en la página. -->
+        <div class="music__slot" data-music-slot>
+          <div class="music__player" data-music-player>
+            <div class="music__bar">
+              <span>Tema oficial · <span data-t="name"></span></span>
+              <button type="button" aria-label="Devolver el video a su sección" data-music-dock>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H4v5M15 20h5v-5M4 4l6 6M20 20l-6-6" /></svg>
+              </button>
+              <button type="button" aria-label="Detener la música y cerrar la ventana" data-music-stop>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
+              </button>
+            </div>
+            <div class="music__screen" data-music-screen>
+              <button class="music__card" type="button" data-music-play>
+                <span data-music-cover></span>
+                <span class="music__play" aria-hidden="true"></span>
+                <span class="music__meta">
+                  <b data-t="theme.title"></b>
+                  <small><span data-t="theme.note"></span> · Reproducir</small>
+                </span>
+              </button>
+            </div>
+          </div>
+          <p class="music__away">
+            El video está en la ventana pequeña.
+            <button type="button" data-music-dock>Traerlo de vuelta aquí</button>
+          </p>
+        </div>
+
+        <div class="music__actions">
+          <button class="music__mini" type="button" aria-pressed="false" data-music-mini>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="1.5" /><rect x="12" y="11" width="7" height="6" rx="1" /></svg>
+            <span data-music-mini-label>Ver en pequeño mientras recorres la página</span>
+          </button>
+          <div class="volume volume--row" data-volume>
+            <button class="volume__mute" type="button" aria-label="Silenciar el tema" aria-pressed="false" data-volume-mute>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z" /><path class="volume__waves" d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11" /><path class="volume__cross" d="m15.5 9.5 5 5m0-5-5 5" /></svg>
+            </button>
+            <input type="range" min="0" max="100" step="1" value="70" aria-label="Volumen del tema" data-volume-range />
+            <output data-volume-value>70</output>
+          </div>
+        </div>
+        <p class="music__note" data-reveal>
+          El botón «Tema» de la barra superior hace sonar solo la música. El video se reproduce aquí, desde un canal
+          oficial de League of Legends en YouTube.
+        </p>
+      </section>
+
+      <!-- Otros campeones -->
+      <section class="section others" id="campeones">
+        <header class="heading heading--center">
+          <p class="eyebrow" data-reveal>Selección de campeón</p>
+          <h2 class="title" data-split>Cambia de campeón</h2>
+        </header>
+        <ul class="others__list" data-others></ul>
+      </section>
+    </main>
+
+    <!-- Selector de campeón -->
+    <div class="picker" role="dialog" aria-modal="true" aria-labelledby="picker-title" data-picker data-lenis-prevent hidden>
+      <div class="picker__inner">
+        <p class="eyebrow">League of Legends</p>
+        <h2 class="picker__title" id="picker-title">Elige a tu campeón</h2>
+        <ul class="picker__list" data-picker-list></ul>
+        <button class="picker__close" type="button" aria-label="Cerrar el selector" data-picker-close>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
+        </button>
+      </div>
+    </div>
+
+    <footer class="footer">
+      <p class="footer__mark" aria-hidden="true" data-t="name"></p>
+      <div class="footer__body">
+        <p class="footer__line" data-t="footer"></p>
+        <p class="footer__legal">
+          Proyecto universitario sin fines de lucro. Este sitio no está respaldado por Riot Games y no refleja los puntos
+          de vista ni las opiniones de Riot Games ni de ninguna persona involucrada oficialmente en la producción o
+          gestión de las propiedades de Riot Games. League of Legends, sus campeones y todo el arte y los textos
+          asociados son marcas comerciales o marcas registradas de Riot Games, Inc.
+        </p>
+        <p class="footer__tech">Hecho con TypeScript, Vite, GSAP, Lenis, WebGL y Web Audio · Arte, voz y datos: Data Dragon y Community Dragon · Música: canales oficiales de League of Legends</p>
+      </div>
+    </footer>
+  </body>
+</html>

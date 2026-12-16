@@ -1,0 +1,577 @@
+/* ─────────────────────────────────────────────────────────────────────────
+   Un tema por campeón. La página es la misma; lo que cambia es este archivo:
+   colores, tipografía de títulos, forma de las esquinas, fondo y los detalles
+   de la escena fijada. El campeón viene en <html data-champion="…">.
+   ───────────────────────────────────────────────────────────────────────── */
+
+/* ───── Viego: gótico y espectral. Usa los valores por defecto de base.css. ───── */
+
+/* ───── Zoe: crepúsculo, estrellas y formas redondeadas ───── */
+:root[data-champion='zoe'] {
+  --abyss-rgb: 10 6 24;
+  --panel-rgb: 28 17 52;
+  --mist-rgb: 255 122 217;
+  --bright-rgb: 255 214 243;
+  --deep-rgb: 96 44 150;
+  --ink: #130b27;
+  --bone: #f7effc;
+  --ash: #b6a6cb;
+  --gold: #ffc46b;
+  --font-display: 'Fredoka Variable', 'Fredoka', 'Trebuchet MS', sans-serif;
+  --radius: 18px;
+}
+
+/* ───── Zeri: eléctrica, industrial y de ángulos rectos ───── */
+:root[data-champion='zeri'] {
+  --abyss-rgb: 6 10 7;
+  --panel-rgb: 19 29 18;
+  --mist-rgb: 200 255 62;
+  --bright-rgb: 240 255 184;
+  --deep-rgb: 62 108 20;
+  --ink: #0b130c;
+  --bone: #f1f5ea;
+  --ash: #a3ae99;
+  --gold: #ffd84a;
+  --font-display: 'Oxanium Variable', 'Oxanium', 'Segoe UI', sans-serif;
+}
+
+/* ───────────── Fondo decorativo de cada campeón ───────────── */
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+/* Zoe: un cielo de estrellas (tres tramas de puntos de distinto tamaño). */
+[data-champion='zoe'] .backdrop {
+  background:
+    radial-gradient(1.5px 1.5px at 20% 30%, #fff 50%, transparent 51%) 0 0 / 190px 170px,
+    radial-gradient(1px 1px at 70% 60%, rgb(var(--bright-rgb) / 0.9) 50%, transparent 51%) 40px 60px / 130px 150px,
+    radial-gradient(2px 2px at 45% 80%, rgb(255 196 107 / 0.9) 50%, transparent 51%) 90px 20px / 310px 270px,
+    radial-gradient(70rem 40rem at 80% 10%, rgb(var(--deep-rgb) / 0.3), transparent 60%),
+    radial-gradient(60rem 40rem at 10% 90%, rgb(86 160 255 / 0.12), transparent 60%);
+  opacity: 0.55;
+}
+
+/* Zeri: una rejilla de circuito y el resplandor de una descarga. */
+[data-champion='zeri'] .backdrop {
+  background:
+    linear-gradient(rgb(var(--bright-rgb) / 0.045) 1px, transparent 1px) 0 0 / 100% 64px,
+    linear-gradient(90deg, rgb(var(--bright-rgb) / 0.045) 1px, transparent 1px) 0 0 / 64px 100%,
+    radial-gradient(60rem 36rem at 90% 15%, rgb(var(--deep-rgb) / 0.28), transparent 60%);
+}
+
+/* ───────────── Tipografía ───────────── */
+/* Cinzel solo tiene mayúsculas; las otras dos no, así que los títulos se
+   ponen en mayúsculas a mano y se ajusta su peso y espaciado. */
+[data-champion='zoe'] :is(h1, h2, h3, h4, .scene__line, .footer__line),
+[data-champion='zeri'] :is(h1, h2, h3, h4, .scene__line, .footer__line) {
+  letter-spacing: 0;
+}
+
+[data-champion='zoe'] .title {
+  font-weight: 600;
+  line-height: 1.02;
+}
+
+[data-champion='zeri'] :is(.title, .abilities__name, .skins__name, .region__name, .place__title, .chapter__title, .subtitle, .scene__line, .footer__line) {
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+
+[data-champion='zeri'] .title {
+  font-weight: 700;
+}
+
+[data-champion='zoe'] .hero__title,
+[data-champion='zeri'] .hero__title {
+  letter-spacing: 0;
+}
+
+/* ───────────── Esquinas ───────────── */
+/* Zoe redondea todo lo que en Viego es recto. */
+:is(.frame, .skins__view, .thumb, .place, .music__slot, .music__player, .atlas__view, .other, .pick) {
+  border-radius: var(--radius);
+}
+
+.music__slot,
+.frame {
+  overflow: hidden;
+}
+
+[data-champion='zoe'] .frame {
+  overflow: visible; /* la onda de choque de la definitiva sale del marco */
+}
+
+[data-champion='zoe'] .frame__video,
+[data-champion='zoe'] .frame__clip {
+  border-radius: var(--radius);
+}
+
+[data-champion='viego'] .frame,
+[data-champion='zeri'] .frame {
+  overflow: visible;
+}
+
+/* Las esquinas en escuadra son de Viego y Zeri; con bordes redondos sobran. */
+[data-champion='zoe'] :is(.frame, .atlas__map)::before,
+[data-champion='zoe'] :is(.frame, .atlas__map)::after {
+  display: none;
+}
+
+/* Zeri recorta en diagonal las esquinas de sus tarjetas. */
+[data-champion='zeri'] :is(.place, .other, .pick, .thumb) {
+  clip-path: polygon(0 0, calc(100% - 1.1rem) 0, 100% 1.1rem, 100% 100%, 1.1rem 100%, 0 calc(100% - 1.1rem));
+}
+
+/* Y cambia los rombos de Viego por franjas de aviso. */
+[data-champion='zeri'] .marquee {
+  border-image: repeating-linear-gradient(-45deg, var(--mist) 0 10px, transparent 10px 20px) 3;
+  border-block-width: 3px;
+}
+
+[data-champion='zoe'] .marquee__track i {
+  /* Estrella de cuatro puntas en lugar de rombo */
+  clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
+  transform: none;
+  width: clamp(1rem, 2.6vw, 2.2rem);
+}
+
+[data-champion='zoe'] .cursor--dot i {
+  width: 11px;
+  height: 11px;
+  margin: -5.5px 0 0 -5.5px;
+  clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
+  transform: none;
+}
+
+[data-champion='zeri'] .cursor--ring i {
+  border-radius: 0;
+  transform: rotate(45deg);
+}
+
+[data-champion='zeri'] .cursor--ring.is-hover i {
+  transform: rotate(45deg) scale(1.7);
+}
+
+[data-champion='zeri'] .cursor--ring.is-down i {
+  transform: rotate(45deg) scale(0.65);
+}
+
+/* ───────────── Escena fijada ───────────── */
+/* Los arcos eléctricos de Zeri son trazos enteros, no un trazo que se dibuja. */
+.zeri__arcs .scene__stroke {
+  stroke: var(--mist-bright);
+  stroke-dasharray: none;
+  stroke-width: 1.2;
+}
+
+.zeri__fill {
+  fill: var(--mist);
+}
+
+.zoe__ring {
+  stroke: var(--mist-bright);
+  stroke-width: 0.9;
+}
+
+.zoe__ring--inner {
+  stroke: var(--gold);
+  stroke-dasharray: 1;
+}
+
+.zoe__star {
+  fill: rgb(var(--mist-rgb) / 0.35);
+}
+
+[data-champion='zoe'] .scene__beat {
+  animation-duration: 3.6s;
+}
+
+[data-champion='zeri'] .scene__beat {
+  animation: flicker 2.2s steps(1) infinite;
+}
+
+@keyframes flicker {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  46% {
+    opacity: 0.75;
+  }
+  48% {
+    opacity: 1;
+  }
+  52% {
+    opacity: 0.6;
+  }
+  54% {
+    opacity: 1;
+  }
+}
+
+/* ───────────── Portada y cita ───────────── */
+.hero__meta b {
+  font-weight: 400;
+}
+
+.quote__crown {
+  border: 1px solid var(--mist);
+  border-radius: 50%;
+  box-shadow: 0 0 24px rgb(var(--mist-rgb) / 0.45);
+}
+
+/* Cada arte tiene al campeón en otro sitio: se ajusta el encuadre. */
+[data-champion='zoe'] .hero__img {
+  object-position: 42% 22%;
+}
+
+[data-champion='zeri'] .hero__img {
+  object-position: 60% 24%;
+}
+
+@media (max-width: 760px) {
+  [data-champion='zoe'] .hero__img {
+    object-position: 50% 20%;
+  }
+
+  [data-champion='zeri'] .hero__img {
+    object-position: 58% 20%;
+  }
+}
+
+/* ───────────── Barra: el nombre abre el selector ───────────── */
+.nav__brand {
+  color: var(--bone);
+}
+
+.nav__brand img {
+  width: 1.9rem;
+  height: 1.9rem;
+  border: 1px solid var(--mist);
+  border-radius: 50%;
+  transition: transform 0.6s var(--ease-out);
+}
+
+.nav__brand svg {
+  width: 0.95rem;
+  fill: none;
+  stroke: var(--mist);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.nav__brand:hover img {
+  transform: scale(1.12);
+}
+
+.nav__brand:hover svg {
+  transform: translateY(2px);
+}
+
+/* ───────────── Selector de campeón ───────────── */
+.picker {
+  position: fixed;
+  inset: 0;
+  z-index: 150;
+  display: grid;
+  /* Centrado con márgenes automáticos: si no cabe, empieza arriba en vez de cortarse. */
+  justify-items: center;
+  padding: clamp(1rem, 4vw, 3rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background:
+    radial-gradient(60rem 40rem at 50% 0%, rgb(var(--deep-rgb) / 0.35), transparent 70%),
+    rgb(var(--abyss-rgb) / 0.96);
+}
+
+.picker[hidden] {
+  display: none;
+}
+
+.picker__inner {
+  position: relative;
+  margin-block: auto;
+  width: min(100%, 60rem);
+  text-align: center;
+}
+
+.picker .eyebrow {
+  justify-content: center;
+  margin-bottom: 0.8rem;
+}
+
+.picker__title {
+  margin-bottom: clamp(1.5rem, 4vw, 3rem);
+  font-size: clamp(1.8rem, 1rem + 4vw, 4rem);
+}
+
+.picker__list,
+.others__list {
+  display: grid;
+  gap: clamp(0.6rem, 2vw, 1.5rem);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.picker__list {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.pick {
+  position: relative;
+  display: block;
+  aspect-ratio: 3 / 5;
+  overflow: hidden;
+  border: 1px solid var(--line-strong);
+  background: var(--ink);
+  transition:
+    transform 0.6s var(--ease-out),
+    border-color 0.3s,
+    box-shadow 0.5s,
+    opacity 0.4s;
+}
+
+.pick picture,
+.pick img,
+.other picture,
+.other img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.pick img {
+  object-position: top;
+  transition: transform 1.2s var(--ease-out);
+}
+
+.pick::after,
+.other::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgb(var(--abyss-rgb) / 0.95) 4%, transparent 58%);
+  pointer-events: none;
+}
+
+/* Al pasar por una tarjeta, las otras se apagan y ella brilla con su color. */
+.picker__list:hover .pick:not(:hover) {
+  opacity: 0.5;
+}
+
+.pick:hover,
+.pick:focus-visible {
+  border-color: var(--c);
+  box-shadow:
+    0 0 0 1px var(--c),
+    0 24px 60px -18px var(--c);
+  transform: translateY(-10px);
+}
+
+.pick:hover img {
+  transform: scale(1.08);
+}
+
+.pick__body,
+.other__body {
+  position: absolute;
+  inset: auto 0 0;
+  z-index: 1;
+  display: grid;
+  gap: 0.15rem;
+  padding: clamp(0.7rem, 2vw, 1.4rem);
+  text-align: left;
+}
+
+:is(.pick__body, .other__body) small {
+  font-family: var(--font-display);
+  font-size: clamp(0.5rem, 0.4rem + 0.4vw, 0.66rem);
+  font-weight: 600;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--c);
+}
+
+:is(.pick__body, .other__body) b {
+  font-family: var(--font-display);
+  font-size: clamp(1.2rem, 0.6rem + 3vw, 2.6rem);
+  font-weight: 700;
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+:is(.pick__body, .other__body) span {
+  font-size: clamp(0.7rem, 0.6rem + 0.5vw, 0.95rem);
+  color: var(--ash);
+}
+
+.pick__here {
+  position: absolute;
+  top: 0.7rem;
+  left: 0.7rem;
+  z-index: 1;
+  padding: 0.3rem 0.7rem;
+  border-radius: 999px;
+  background: var(--c);
+  font-family: var(--font-display);
+  font-size: 0.56rem;
+  font-style: normal;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #06090a;
+}
+
+.picker__close {
+  position: absolute;
+  top: -0.4rem;
+  right: 0;
+  display: grid;
+  place-items: center;
+  width: 2.6rem;
+  height: 2.6rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 50%;
+  transition:
+    border-color 0.3s,
+    background-color 0.3s;
+}
+
+.picker__close:hover {
+  border-color: var(--mist);
+  background: rgb(var(--mist-rgb) / 0.15);
+}
+
+.picker__close svg {
+  width: 1.1rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+/* ───────────── «Cambia de campeón», al final ───────────── */
+.others__list {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.other {
+  position: relative;
+  display: block;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border: 1px solid var(--line-strong);
+  background: var(--ink);
+  transition:
+    border-color 0.3s,
+    box-shadow 0.5s,
+    transform 0.6s var(--ease-out);
+}
+
+.other img {
+  object-position: 55% 22%;
+  transition: transform 1.4s var(--ease-out);
+}
+
+.other:hover,
+.other:focus-visible {
+  border-color: var(--c);
+  box-shadow:
+    0 0 0 1px var(--c),
+    0 26px 60px -22px var(--c);
+  transform: translateY(-6px);
+}
+
+.other:hover img {
+  transform: scale(1.06);
+}
+
+.other__go {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  z-index: 1;
+  padding: 0.45rem 0.9rem;
+  border: 1px solid var(--c);
+  border-radius: 999px;
+  background: rgb(var(--abyss-rgb) / 0.7);
+  font-family: var(--font-display);
+  font-size: 0.62rem;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--c);
+  transition:
+    background-color 0.3s,
+    color 0.3s;
+}
+
+.other:hover .other__go {
+  background: var(--c);
+  color: #06090a;
+}
+
+/* ───────────── Telón del cambio de campeón ───────────── */
+.curtain {
+  --c: var(--mist);
+  position: fixed;
+  inset: 0;
+  z-index: 400;
+  display: grid;
+  place-items: center;
+  background:
+    radial-gradient(closest-side, color-mix(in srgb, var(--c) 34%, transparent), transparent),
+    var(--abyss);
+  visibility: hidden;
+  pointer-events: none;
+}
+
+/* La página a la que se llega empieza tapada; el script levanta el telón. */
+.arriving .curtain {
+  visibility: visible;
+}
+
+.curtain p {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(3.5rem, 20vw, 17rem);
+  font-weight: 800;
+  line-height: 0.9;
+  text-transform: uppercase;
+  background: linear-gradient(180deg, #fff 30%, var(--c) 90%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+@media (max-width: 760px) {
+  .others__list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .nav__brand svg {
+    display: none;
+  }
+
+  .pick__body span {
+    display: none;
+  }
+}
+
+@media (min-width: 761px) and (max-width: 1020px) {
+  .nav__brand svg {
+    display: block;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-champion='zeri'] .scene__beat {
+    animation: none;
+  }
+}
