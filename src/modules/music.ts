@@ -12,7 +12,7 @@
 // con `position: fixed`. Nada de SoundCloud se carga hasta que la persona lo pide.
 import { champion } from '../champions';
 import { setMusic } from './audio';
-import { $, $$ } from './dom';
+import { $, $$, peeker } from './dom';
 
 const WIDGET = 'https://w.soundcloud.com';
 const VOLUME_KEY = 'viego-volumen-tema';
@@ -160,12 +160,7 @@ export function initMusic(): void {
 
   // El control de volumen de la barra se asoma unos segundos al empezar a sonar.
   const themeControl = $('[data-theme]');
-  let peek = 0;
-  const peekVolume = () => {
-    themeControl.classList.add('is-open');
-    clearTimeout(peek);
-    peek = window.setTimeout(() => themeControl.classList.remove('is-open'), 4500);
-  };
+  const peekVolume = peeker(themeControl);
   themeControl.addEventListener('input', peekVolume);
 
   const play = () => {

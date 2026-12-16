@@ -3,7 +3,7 @@
 // El motor (Web Audio) se crea recién con el primer clic en «Sonido».
 import { champion } from '../champions';
 import { Soundscape, type Sfx } from './soundscape';
-import { $, asset } from './dom';
+import { $, asset, peeker } from './dom';
 
 const VOLUME_KEY = 'viego-volumen-sonido';
 /** Lo que ya tiene sonido propio: ahí no se añade el clic genérico. */
@@ -74,12 +74,7 @@ export function initAudio(): void {
     stinger.volume = 0.6 * level();
   };
 
-  let peek = 0;
-  const peekVolume = () => {
-    control.classList.add('is-open');
-    clearTimeout(peek);
-    peek = window.setTimeout(() => control.classList.remove('is-open'), 4500);
-  };
+  const peekVolume = peeker(control);
 
   range.addEventListener('input', () => {
     volume = Number(range.value);

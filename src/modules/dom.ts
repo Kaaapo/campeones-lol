@@ -41,3 +41,19 @@ export function picture(options: PictureOptions): string {
       }>
   </picture>`;
 }
+
+/**
+ * Asoma unos segundos el deslizador que cuelga de un botón de la barra y
+ * esconde el del otro botón, para que nunca queden los dos abiertos encimados.
+ */
+export function peeker(control: HTMLElement, ms = 3200): () => void {
+  let timer = 0;
+  return () => {
+    for (const other of document.querySelectorAll('.theme.is-open')) {
+      if (other !== control) other.classList.remove('is-open');
+    }
+    control.classList.add('is-open');
+    clearTimeout(timer);
+    timer = window.setTimeout(() => control.classList.remove('is-open'), ms);
+  };
+}

@@ -1107,12 +1107,38 @@ html.has-cursor * {
   inset: -0.7rem 0 100%;
 }
 
-.theme:hover .volume--pop,
-.theme:focus-within .volume--pop,
+/* Se abre mientras el script lo asoma o al llegar con el teclado. El foco que
+   deja un clic no cuenta: si contara, el panel se quedaría abierto para siempre. */
+.theme:has(:focus-visible) .volume--pop,
 .theme.is-open .volume--pop {
   opacity: 1;
   visibility: visible;
   transform: none;
+}
+
+/* Con ratón también al pasar por encima. En pantallas táctiles no: ahí el
+   «hover» se queda pegado tras tocar y el panel no se escondería. */
+@media (hover: hover) {
+  .theme:hover .volume--pop {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+  }
+}
+
+/* Nunca los dos a la vez: el que se está usando esconde al otro. */
+@media (hover: hover) {
+  .nav:has(.theme:hover) .theme:not(:hover) .volume--pop {
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-6px);
+  }
+}
+
+.nav:has(.theme :focus-visible) .theme:not(:hover):not(:has(:focus-visible)) .volume--pop {
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-6px);
 }
 
 /* En la sección: una pastilla junto al botón de la ventana pequeña. */
