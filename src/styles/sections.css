@@ -72,12 +72,13 @@
 
 .hero__title span {
   display: inline-block;
-  /* El degradado solo se pinta dentro de la caja de cada letra: se le da aire a
-     los lados (compensado con margen negativo) para que no recorte las curvas
-     que sobresalen, como la de la C. */
-  padding: 0.05em 0.08em;
-  margin-inline: -0.08em;
-  background: linear-gradient(180deg, #fff 12%, var(--mist-bright) 50%, var(--mist) 80%, var(--mist-deep) 112%);
+  /* El degradado solo se pinta dentro de la caja de cada letra, y con un
+     interlineado tan apretado la caja queda más baja que las mayúsculas: se le
+     da aire por los cuatro lados (compensado con margen negativo) para que no
+     recorte ni la cabeza de las letras ni las curvas que sobresalen, como la C. */
+  padding: 0.2em 0.08em;
+  margin: -0.15em -0.08em;
+  background: linear-gradient(180deg, #fff 21%, var(--mist-bright) 50%, var(--mist) 73%, var(--mist-deep) 97%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;

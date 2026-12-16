@@ -900,8 +900,10 @@
   font-size: clamp(3.5rem, 20vw, 17rem);
   font-weight: 800;
   line-height: 0.9;
+  /* Aire para que el degradado no recorte la cabeza ni la cola de las letras. */
+  padding: 0.2em 0.1em;
   text-transform: uppercase;
-  background: linear-gradient(180deg, #fff 30%, var(--c) 90%);
+  background: linear-gradient(180deg, #fff 36%, var(--c) 78%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;

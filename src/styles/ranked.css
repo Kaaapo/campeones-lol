@@ -189,13 +189,14 @@
 }
 
 .tiers__name {
-  margin: 0 0 1.1rem;
-  padding-block: 0.06em;
+  /* Aire (compensado con margen) para que el degradado no recorte las letras. */
+  margin: -0.1em 0 calc(1.1rem - 0.1em);
+  padding-block: 0.16em;
   font-size: clamp(2.6rem, 1.4rem + 5vw, 5.6rem);
   font-weight: 700;
   line-height: 0.95;
   text-transform: uppercase;
-  background: linear-gradient(180deg, #fff 18%, var(--tier) 92%);
+  background: linear-gradient(180deg, #fff 23%, var(--tier) 85%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
