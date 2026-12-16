@@ -6,7 +6,7 @@
     <title>Viego, el Rey Arruinado · League of Legends</title>
     <meta
       name="description"
-      content="Historia, territorio, habilidades, atributos y aspectos de Viego, Zoe y Zeri, campeones de League of Legends. Proyecto universitario."
+      content="Historia, territorio, habilidades, atributos y aspectos de Viego, Zoe, Zeri, Kayn, Jayce y Nami, campeones de League of Legends, con los rangos de las clasificatorias y los carriles de la Grieta. Proyecto universitario."
     />
     <meta name="theme-color" content="#03080a" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
@@ -16,6 +16,9 @@
     <link rel="preload" as="font" type="font/woff2" crossorigin media="not all" data-font="viego" href="/node_modules/@fontsource-variable/cinzel/files/cinzel-latin-wght-normal.woff2" />
     <link rel="preload" as="font" type="font/woff2" crossorigin media="not all" data-font="zoe" href="/node_modules/@fontsource-variable/fredoka/files/fredoka-latin-wght-normal.woff2" />
     <link rel="preload" as="font" type="font/woff2" crossorigin media="not all" data-font="zeri" href="/node_modules/@fontsource-variable/oxanium/files/oxanium-latin-wght-normal.woff2" />
+    <link rel="preload" as="font" type="font/woff2" crossorigin media="not all" data-font="kayn" href="/node_modules/@fontsource-variable/teko/files/teko-latin-wght-normal.woff2" />
+    <link rel="preload" as="font" type="font/woff2" crossorigin media="not all" data-font="jayce" href="/node_modules/@fontsource-variable/josefin-sans/files/josefin-sans-latin-wght-normal.woff2" />
+    <link rel="preload" as="font" type="font/woff2" crossorigin media="not all" data-font="nami" href="/node_modules/@fontsource-variable/cormorant/files/cormorant-latin-wght-normal.woff2" />
 
     <script>
       // Se ejecuta antes de pintar nada: decide qué campeón es esta página
@@ -25,12 +28,18 @@
           viego: 'Viego, el Rey Arruinado',
           zoe: 'Zoe, el Aspecto del Crepúsculo',
           zeri: 'Zeri, la Chispa de Zaun',
+          kayn: 'Kayn, el Segador Sombrío',
+          jayce: 'Jayce, el Defensor del Mañana',
+          nami: 'Nami, la Invocadora de Mareas',
         };
+        // Color de fondo de cada tema: tiñe la barra del navegador en el móvil.
+        var colors = { viego: '#03080a', zoe: '#0a0618', zeri: '#060a07', kayn: '#090609', jayce: '#0b0906', nami: '#030911' };
         var id = new URLSearchParams(location.search).get('campeon');
         if (!names[id]) id = 'viego';
         var root = document.documentElement;
         root.dataset.champion = id;
         document.title = names[id] + ' · League of Legends';
+        document.querySelector('meta[name="theme-color"]').content = colors[id];
 
         // Las animaciones solo se preparan si la persona no pidió reducir el movimiento.
         if (!matchMedia('(prefers-reduced-motion: reduce)').matches) root.classList.add('motion');
@@ -85,6 +94,7 @@
         <a href="#territorio">Territorio</a>
         <a href="#habilidades">Habilidades</a>
         <a href="#aspectos">Aspectos</a>
+        <a href="#rankeds">Rankeds</a>
       </nav>
       <button class="sound" type="button" aria-pressed="false" data-sound>
         <span class="sound__bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
@@ -398,6 +408,96 @@
           El botón «Tema» de la barra superior hace sonar solo la música. El video se reproduce aquí, desde un canal
           oficial de League of Legends en YouTube.
         </p>
+      </section>
+
+      <!-- Clasificatorias: los rangos y los carriles. Es igual en todas las páginas;
+           solo cambia el carril que aparece abierto. -->
+      <section class="section ranked" id="rankeds" data-section>
+        <header class="heading heading--center">
+          <p class="eyebrow" data-reveal>Rankeds</p>
+          <h2 class="title" data-split>De Hierro a Retador</h2>
+          <p class="lead" data-reveal>
+            Las clasificatorias ordenan a los jugadores en diez rangos. Se empieza abajo y se sube ganando puntos de
+            liga (PL), partida a partida.
+          </p>
+        </header>
+
+        <div class="tiers" data-tiers>
+          <div class="tiers__stage is-forged" data-tier-stage data-reveal>
+            <i class="tiers__ring" aria-hidden="true"></i>
+            <i class="tiers__ring tiers__ring--inner" aria-hidden="true"></i>
+            <video class="tiers__video" muted playsinline preload="none" width="480" height="480" aria-hidden="true" data-tier-video></video>
+            <div class="tiers__crest">
+              <img class="tiers__emblem" width="480" height="480" alt="" loading="lazy" decoding="async" data-tier-emblem />
+              <i class="tiers__sheen" aria-hidden="true"></i>
+            </div>
+            <button class="tiers__replay" type="button" aria-label="Repetir la animación de ascenso" data-tier-replay>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.6-5.9M4 4v5h5" /></svg>
+            </button>
+          </div>
+
+          <div class="tiers__info">
+            <div class="tiers__cards" role="tabpanel" id="tier-panel" aria-live="polite" data-tier-cards></div>
+            <button class="tiers__next" type="button" data-tier-next>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 14 6-6 6 6" /></svg>
+              <span data-tier-next-label></span>
+            </button>
+          </div>
+
+          <div class="tiers__rail" role="tablist" aria-label="Rangos, de Hierro a Retador" data-tier-rail>
+            <div class="tiers__track" aria-hidden="true"><i></i></div>
+          </div>
+          <p class="tiers__note" data-reveal>Emblemas y animaciones de ascenso: cliente de League of Legends · Riot Games</p>
+        </div>
+
+        <header class="ranked__sub">
+          <h3 class="subtitle" data-reveal>Los cinco carriles</h3>
+          <p data-reveal>
+            Cada clasificatoria se juega en la Grieta del Invocador, cinco contra cinco. Tres carriles unen las dos
+            bases, la jungla llena el espacio entre ellos y cada jugador ocupa una posición.
+          </p>
+        </header>
+
+        <div class="lanes" data-lanes>
+          <figure class="rift" data-reveal>
+            <div class="rift__map">
+              <img src="/img/shared/grieta.webp" width="512" height="512" alt="Minimapa de la Grieta del Invocador: la base azul abajo a la izquierda, la roja arriba a la derecha, tres carriles que las unen y el río que cruza en diagonal" loading="lazy" decoding="async" />
+              <svg class="rift__overlay" viewBox="0 0 512 512" aria-hidden="true">
+                <g class="rift__lane" data-lane="top">
+                  <path pathLength="1" d="M45 330V108q0-63 63-63h222" />
+                </g>
+                <g class="rift__lane" data-lane="jungle">
+                  <path class="rift__zone" d="M86 298V120q0-34 34-34h178Z" />
+                  <path class="rift__zone" d="M426 214v178q0 34-34 34H214Z" />
+                  <circle class="rift__camp" cx="170" cy="148" r="17" />
+                  <circle class="rift__camp" cx="342" cy="362" r="17" />
+                </g>
+                <g class="rift__lane" data-lane="mid">
+                  <path pathLength="1" d="M154 358 358 154" />
+                </g>
+                <g class="rift__lane" data-lane="bot">
+                  <path pathLength="1" d="M182 467h222q63 0 63-63V182" />
+                </g>
+                <g class="rift__lane" data-lane="support">
+                  <path class="rift__escort" pathLength="1" d="M182 467h222q63 0 63-63V182" />
+                  <circle class="rift__ward" cx="318" cy="338" r="9" />
+                  <circle class="rift__ward" cx="376" cy="398" r="9" />
+                  <circle class="rift__ward" cx="404" cy="312" r="9" />
+                </g>
+              </svg>
+              <span class="rift__tag" style="left: 33.2%; top: 20%">Barón</span>
+              <span class="rift__tag" style="left: 66.8%; top: 79.5%">Dragón</span>
+              <span class="rift__tag rift__tag--base" style="left: 17%; top: 90%">Base azul</span>
+              <span class="rift__tag rift__tag--base" style="left: 83%; top: 10%">Base roja</span>
+            </div>
+            <figcaption class="atlas__caption">Minimapa de la Grieta del Invocador · Riot Games</figcaption>
+          </figure>
+
+          <div class="lanes__panel">
+            <div class="lanes__tabs" role="tablist" aria-label="Posiciones" data-lane-tabs></div>
+            <div class="lanes__cards" role="tabpanel" id="lane-panel" aria-live="polite" data-lane-cards></div>
+          </div>
+        </div>
       </section>
 
       <!-- Otros campeones -->

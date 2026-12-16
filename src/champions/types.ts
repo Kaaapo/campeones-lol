@@ -1,7 +1,9 @@
 // La forma de un campeón. Toda la página se arma a partir de un objeto así:
 // cambiar de campeón es cambiar de objeto.
 
-export type ChampionId = 'viego' | 'zoe' | 'zeri';
+export type ChampionId = 'viego' | 'zoe' | 'zeri' | 'kayn' | 'jayce' | 'nami';
+/** Posición en la Grieta del Invocador. */
+export type LaneId = 'top' | 'jungle' | 'mid' | 'bot' | 'support';
 export type AbilityKey = 'p' | 'q' | 'w' | 'e' | 'r';
 
 /** Color como tres componentes de 0 a 1, para los sombreadores. */
@@ -62,8 +64,8 @@ export interface SoundConfig {
   drone: [number, OscillatorType, number][];
   droneLevel: number;
   windLevel: number;
-  /** Lo que suena de vez en cuando: espectros lejanos, campanillas o chispazos. */
-  event: 'spectre' | 'chime' | 'spark';
+  /** Lo que suena de vez en cuando: espectros lejanos, campanillas, chispazos o burbujas. */
+  event: 'spectre' | 'chime' | 'spark' | 'drop';
   notes: number[];
   /** Pausa mínima y máxima entre eventos, en milisegundos. */
   every: [number, number];
@@ -77,6 +79,8 @@ export interface Champion {
   title: string;
   /** Id del campeón en Data Dragon, para su icono. */
   icon: string;
+  /** Dónde juega: se resalta en la sección de clasificatorias. */
+  lane: LaneId;
 
   hero: {
     eyebrow: string;
@@ -124,12 +128,14 @@ export interface Champion {
     region: string;
     name: string;
     alt: string;
+    /** El paisaje es una imagen fija: no tiene video de fondo. */
+    still?: boolean;
     lead: string;
     paragraphs: string[];
     /** Texto de la ficha cuando el mapa señala su región. */
     home: string;
     /** Ruta dibujada sobre el mapa hacia un lugar que queda fuera de él. */
-    route?: { d: string; label: string; x: number; y: number };
+    route?: { d: string; label: string; x: number; y: number; /** El destino está dentro del mapa: el rótulo va centrado y sin flecha. */ inside?: boolean };
     placesTitle: string;
     dwellersTitle: string;
     places: Place[];

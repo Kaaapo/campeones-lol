@@ -170,6 +170,11 @@
   visibility: hidden;
 }
 
+/* Vacía hasta que el script pone los textos del campeón. */
+html:not(.hero-ready) .hero__content {
+  visibility: hidden;
+}
+
 @media (max-width: 760px) {
   .hero__img {
     object-position: 74% 20%;
@@ -428,7 +433,9 @@
   .chapter__num,
   .chapter:nth-child(even) .chapter__num {
     order: 0;
+    margin-bottom: 0.7rem; /* el numeral no debe tocar el rótulo de debajo */
     font-size: 4.2rem;
+    line-height: 1;
     text-align: left;
   }
 

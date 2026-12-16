@@ -101,6 +101,7 @@ function headings(): Step[] {
     SplitText.create(el, {
       type: 'lines,words',
       mask: 'lines',
+      linesClass: 'split-line', // su máscara (.split-line-mask) lleva aire para las tildes
       autoSplit: true,
       onSplit: (self) =>
         gsap.from(self.words, {
@@ -298,11 +299,11 @@ function navigation(): void {
     scrollTrigger: { start: 0, end: 'max', scrub: 0.3 },
   });
 
-  ScrollTrigger.create({
-    start: 80,
-    end: 'max',
-    onToggle: (self) => nav.classList.toggle('is-solid', self.isActive),
-  });
+  // La barra lleva fondo en cuanto se deja la portada, también al llegar al
+  // final de la página (un disparador con principio y fin se apagaría ahí).
+  const solid = () => nav.classList.toggle('is-solid', window.scrollY > 80);
+  ScrollTrigger.create({ start: 0, end: 'max', onUpdate: solid });
+  solid();
 
   for (const section of $$('[data-section]')) {
     const link = nav.querySelector(`a[href="#${section.id}"]`);

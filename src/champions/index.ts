@@ -8,11 +8,14 @@ import type { Champion, ChampionId } from './types';
 import { viego } from './viego';
 import { zoe } from './zoe';
 import { zeri } from './zeri';
+import { kayn } from './kayn';
+import { jayce } from './jayce';
+import { nami } from './nami';
 
-export const champions: Record<ChampionId, Champion> = { viego, zoe, zeri };
+export const champions: Record<ChampionId, Champion> = { viego, zoe, zeri, kayn, jayce, nami };
 
 /** Orden en que aparecen en el selector. */
-export const roster: Champion[] = [viego, zoe, zeri];
+export const roster: Champion[] = [viego, zoe, zeri, kayn, jayce, nami];
 
 const requested = document.documentElement.dataset.champion as ChampionId | undefined;
 

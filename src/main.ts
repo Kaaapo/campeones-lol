@@ -1,12 +1,14 @@
 import '@fontsource-variable/cinzel/wght.css';
 import '@fontsource-variable/fredoka/wght.css';
 import '@fontsource-variable/oxanium/wght.css';
+import '@fontsource-variable/josefin-sans/wght.css';
 import '@fontsource/spectral/latin-400.css';
 import '@fontsource/spectral/latin-400-italic.css';
 import './styles/base.css';
 import './styles/sections.css';
 import './styles/effects.css';
 import './styles/territory.css';
+import './styles/ranked.css';
 import './styles/champions.css';
 
 import { renderContent, renderHero } from './modules/content';
@@ -17,6 +19,7 @@ import { initAudio } from './modules/audio';
 import { initMusic } from './modules/music';
 import { initTerritory } from './modules/territory';
 import { initSelector } from './modules/selector';
+import { initRanked } from './modules/ranked';
 import { initHero, initScrollEffects } from './modules/motion';
 import { $, reducedMotion } from './modules/dom';
 
@@ -45,6 +48,8 @@ async function boot(): Promise<void> {
   initSkins();
   await nextTask();
   initTerritory();
+  await nextTask();
+  initRanked();
 
   // 3. Animaciones del resto de la página, paso a paso.
   if (!reducedMotion) await initScrollEffects();

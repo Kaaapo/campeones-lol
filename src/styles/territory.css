@@ -230,6 +230,18 @@
   content: ' →';
 }
 
+.atlas__note--inside {
+  transform: translate(-50%, 0);
+}
+
+.atlas__note--inside span {
+  transform-origin: 50% 0;
+}
+
+.atlas__note--inside span::after {
+  content: none;
+}
+
 /* Emblemas de región */
 .pin {
   position: absolute;
@@ -532,7 +544,14 @@
   content: '';
   position: absolute;
   inset: 0;
-  background: linear-gradient(to top, rgb(var(--abyss-rgb) / 0.94) 4%, rgb(var(--abyss-rgb) / 0.5) 38%, transparent 66%);
+  /* Oscuro hasta arriba del texto: hay ilustraciones casi blancas. */
+  background: linear-gradient(
+    to top,
+    rgb(var(--abyss-rgb) / 0.96) 6%,
+    rgb(var(--abyss-rgb) / 0.86) 36%,
+    rgb(var(--abyss-rgb) / 0.45) 58%,
+    transparent 82%
+  );
   pointer-events: none;
 }
 

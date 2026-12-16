@@ -8,6 +8,7 @@ export const zoe: Champion = {
   name: 'Zoe',
   title: 'El Aspecto del Crepúsculo',
   icon: 'Zoe',
+  lane: 'mid',
 
   hero: {
     eyebrow: 'Targón · League of Legends',

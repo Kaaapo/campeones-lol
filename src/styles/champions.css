@@ -35,6 +35,85 @@
   --font-display: 'Oxanium Variable', 'Oxanium', 'Segoe UI', sans-serif;
 }
 
+/* ───── Kayn: rojo darkin contra azul sombrío, filos y cortes en diagonal ───── */
+/* Teko es angosta y baja: se declara aparte para escalarla sin tocar cada tamaño. */
+@font-face {
+  font-family: 'Teko Kayn';
+  font-style: normal;
+  font-weight: 300 700;
+  font-display: swap;
+  src: url('../../node_modules/@fontsource-variable/teko/files/teko-latin-wght-normal.woff2') format('woff2-variations');
+  size-adjust: 122%;
+  /* Sus métricas dejan mucho aire arriba y abajo: se ajustan para que las
+     mayúsculas con tilde quepan en la línea sin separar de más los renglones. */
+  ascent-override: 90%;
+  descent-override: 14%;
+  line-gap-override: 0%;
+}
+
+/* Sustituta mientras llega Teko: Arial estrechada a su mismo ancho y con sus
+   mismas métricas, para que el cambio de fuente no mueva nada de sitio. */
+@font-face {
+  font-family: 'Teko Fallback';
+  src: local('Arial');
+  size-adjust: 84%;
+  ascent-override: 131%;
+  descent-override: 20%;
+  line-gap-override: 0%;
+}
+
+:root[data-champion='kayn'] {
+  --abyss-rgb: 9 6 9;
+  --panel-rgb: 28 17 21;
+  --mist-rgb: 255 92 80;
+  --bright-rgb: 255 198 188;
+  --deep-rgb: 122 24 36;
+  --ink: #130a0d;
+  --bone: #f5eded;
+  --ash: #b5a4a7;
+  --gold: #8f92ff;
+  --font-display: 'Teko Kayn', 'Teko Fallback', 'Arial Narrow', sans-serif;
+}
+
+/* ───── Jayce: latón de Piltóver y azul hextech, geometría art déco ───── */
+:root[data-champion='jayce'] {
+  --abyss-rgb: 11 9 6;
+  --panel-rgb: 32 25 16;
+  --mist-rgb: 255 190 92;
+  --bright-rgb: 255 232 186;
+  --deep-rgb: 138 86 24;
+  --ink: #171108;
+  --bone: #f7f1e6;
+  --ash: #b6aa94;
+  --gold: #6fd0ff;
+  --font-display: 'Josefin Sans Variable', 'Josefin Sans', 'Century Gothic', sans-serif;
+  --radius: 3px;
+}
+
+/* ───── Nami: azul de mar abierto, perla y formas que fluyen ───── */
+@font-face {
+  font-family: 'Cormorant Nami';
+  font-style: normal;
+  font-weight: 300 700;
+  font-display: swap;
+  src: url('../../node_modules/@fontsource-variable/cormorant/files/cormorant-latin-wght-normal.woff2') format('woff2-variations');
+  size-adjust: 112%;
+}
+
+:root[data-champion='nami'] {
+  --abyss-rgb: 3 9 17;
+  --panel-rgb: 10 26 42;
+  --mist-rgb: 72 210 255;
+  --bright-rgb: 190 240 255;
+  --deep-rgb: 18 92 150;
+  --ink: #06111d;
+  --bone: #edf6fa;
+  --ash: #9bb1bf;
+  --gold: #ffcf8a;
+  --font-display: 'Cormorant Nami', 'Cormorant', 'Iowan Old Style', Georgia, serif;
+  --radius: 14px;
+}
+
 /* ───────────── Fondo decorativo de cada campeón ───────────── */
 .backdrop {
   position: fixed;
@@ -62,12 +141,70 @@
     radial-gradient(60rem 36rem at 90% 15%, rgb(var(--deep-rgb) / 0.28), transparent 60%);
 }
 
+/* Kayn: tajos en diagonal, el rojo de Rhaast arriba y el azul de la sombra abajo. */
+[data-champion='kayn'] .backdrop {
+  background:
+    repeating-linear-gradient(112deg, transparent 0 150px, rgb(var(--bright-rgb) / 0.035) 150px 151px),
+    radial-gradient(60rem 38rem at 92% 12%, rgb(var(--deep-rgb) / 0.3), transparent 60%),
+    radial-gradient(52rem 36rem at 4% 88%, rgb(132 132 251 / 0.11), transparent 60%);
+}
+
+/* Jayce: malla de hexágonos, el brillo del latón y un destello hextech. */
+[data-champion='jayce'] .backdrop {
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='100'%3E%3Cpath d='M28 66 0 50V16L28 0l28 16v34L28 66v34' fill='none' stroke='%23ffe8ba' stroke-opacity='.05'/%3E%3C/svg%3E"),
+    radial-gradient(60rem 38rem at 88% 10%, rgb(var(--deep-rgb) / 0.26), transparent 60%),
+    radial-gradient(48rem 34rem at 6% 92%, rgb(111 208 255 / 0.08), transparent 60%);
+}
+
+/* Nami: olas finas, la luz que baja de la superficie y el azul del fondo. */
+[data-champion='nami'] .backdrop {
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='44'%3E%3Cpath d='M0 22q20-16 40 0t40 0 40 0 40 0' fill='none' stroke='%23bef0ff' stroke-opacity='.045'/%3E%3C/svg%3E"),
+    radial-gradient(70rem 34rem at 50% -6%, rgb(var(--mist-rgb) / 0.1), transparent 62%),
+    radial-gradient(60rem 40rem at 12% 96%, rgb(var(--deep-rgb) / 0.26), transparent 60%);
+}
+
 /* ───────────── Tipografía ───────────── */
 /* Cinzel solo tiene mayúsculas; las otras dos no, así que los títulos se
    ponen en mayúsculas a mano y se ajusta su peso y espaciado. */
 [data-champion='zoe'] :is(h1, h2, h3, h4, .scene__line, .footer__line),
-[data-champion='zeri'] :is(h1, h2, h3, h4, .scene__line, .footer__line) {
+[data-champion='zeri'] :is(h1, h2, h3, h4, .scene__line, .footer__line),
+[data-champion='nami'] :is(h1, h2, h3, h4, .scene__line, .footer__line) {
   letter-spacing: 0;
+}
+
+[data-champion='nami'] .title {
+  font-weight: 600;
+  line-height: 1;
+}
+
+/* Kayn y Jayce escriben sus títulos en mayúsculas, como Zeri. */
+:is([data-champion='kayn'], [data-champion='jayce'])
+  :is(.title, .abilities__name, .skins__name, .region__name, .place__title, .chapter__title, .subtitle, .scene__line, .footer__line) {
+  text-transform: uppercase;
+}
+
+:is([data-champion='zeri'], [data-champion='kayn'], [data-champion='jayce']) .lanes__name {
+  text-transform: uppercase;
+}
+
+[data-champion='kayn'] :is(h1, h2, h3, h4, .scene__line, .footer__line) {
+  letter-spacing: 0.015em;
+}
+
+[data-champion='kayn'] .title {
+  font-weight: 600;
+}
+
+[data-champion='jayce'] :is(h1, h2, h3, h4, .scene__line, .footer__line) {
+  letter-spacing: 0.035em;
+}
+
+[data-champion='jayce'] .title {
+  font-size: clamp(1.9rem, 1rem + 4.1vw, 4.4rem);
+  font-weight: 600;
+  line-height: 1.08;
 }
 
 [data-champion='zoe'] .title {
@@ -85,8 +222,15 @@
 }
 
 [data-champion='zoe'] .hero__title,
-[data-champion='zeri'] .hero__title {
+[data-champion='zeri'] .hero__title,
+[data-champion='nami'] .hero__title {
   letter-spacing: 0;
+}
+
+/* Josefin Sans deja mucho aire sobre las mayúsculas: se compensa para centrarlas. */
+[data-champion='jayce'] .hero__title {
+  font-weight: 700;
+  letter-spacing: 0.02em;
 }
 
 /* ───────────── Esquinas ───────────── */
@@ -100,24 +244,63 @@
   overflow: hidden;
 }
 
-[data-champion='zoe'] .frame {
+[data-champion] .frame {
   overflow: visible; /* la onda de choque de la definitiva sale del marco */
 }
 
-[data-champion='zoe'] .frame__video,
-[data-champion='zoe'] .frame__clip {
+:is([data-champion='zoe'], [data-champion='nami'], [data-champion='jayce']) :is(.frame__video, .frame__clip) {
   border-radius: var(--radius);
 }
 
-[data-champion='viego'] .frame,
-[data-champion='zeri'] .frame {
-  overflow: visible;
+/* Las esquinas en escuadra no van con los bordes redondos de Zoe y Nami. */
+:is([data-champion='zoe'], [data-champion='nami']) :is(.frame, .atlas__map)::before,
+:is([data-champion='zoe'], [data-champion='nami']) :is(.frame, .atlas__map)::after {
+  display: none;
 }
 
-/* Las esquinas en escuadra son de Viego y Zeri; con bordes redondos sobran. */
-[data-champion='zoe'] :is(.frame, .atlas__map)::before,
-[data-champion='zoe'] :is(.frame, .atlas__map)::after {
-  display: none;
+/* Kayn corta una sola esquina de sus tarjetas, de un tajo. */
+[data-champion='kayn'] :is(.place, .other, .pick, .thumb) {
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 1.5rem), calc(100% - 1.5rem) 100%, 0 100%);
+}
+
+/* Y sus separadores son esquirlas inclinadas. */
+[data-champion='kayn'] .marquee__track i {
+  clip-path: polygon(42% 0, 100% 0, 58% 100%, 0 100%);
+  transform: none;
+  width: clamp(0.8rem, 2vw, 1.7rem);
+}
+
+/* Jayce: hexágonos, como las celdas de un núcleo hextech. */
+[data-champion='jayce'] .marquee__track i {
+  clip-path: polygon(25% 3%, 75% 3%, 100% 50%, 75% 97%, 25% 97%, 0 50%);
+  transform: none;
+  width: clamp(0.8rem, 2vw, 1.6rem);
+}
+
+[data-champion='jayce'] .marquee {
+  border-image: linear-gradient(90deg, transparent, var(--mist) 20%, var(--gold) 50%, var(--mist) 80%, transparent) 1;
+}
+
+/* Nami: burbujas. */
+[data-champion='nami'] .marquee__track i {
+  border: 1.5px solid var(--mist-bright);
+  border-radius: 50%;
+  background: radial-gradient(circle at 32% 30%, rgb(255 255 255 / 0.75) 0 12%, rgb(var(--mist-rgb) / 0.28) 34%);
+  box-shadow: 0 0 16px rgb(var(--mist-rgb) / 0.6);
+  transform: none;
+}
+
+[data-champion='kayn'] .cursor--ring i {
+  border-radius: 0;
+  transform: skewX(-18deg);
+}
+
+[data-champion='kayn'] .cursor--ring.is-hover i {
+  transform: skewX(-18deg) scale(1.7);
+}
+
+[data-champion='kayn'] .cursor--ring.is-down i {
+  transform: skewX(-18deg) scale(0.65);
 }
 
 /* Zeri recorta en diagonal las esquinas de sus tarjetas. */
@@ -185,8 +368,79 @@
   fill: rgb(var(--mist-rgb) / 0.35);
 }
 
-[data-champion='zoe'] .scene__beat {
+/* Kayn: la guadaña, el ojo de Rhaast y la sombra que se separa del filo. */
+.kayn__shaft {
+  stroke: var(--ash);
+  stroke-width: 1.7;
+  stroke-linecap: round;
+}
+
+.kayn__blade {
+  fill: rgb(var(--mist-rgb) / 0.14);
+}
+
+.kayn__edge {
+  stroke: var(--mist-bright);
+  stroke-width: 1.1;
+}
+
+.kayn__shadow {
+  fill: rgb(132 132 251 / 0.16);
+  stroke: var(--gold);
+  stroke-width: 0.7;
+  stroke-linejoin: round;
+}
+
+.kayn__iris {
+  fill: var(--mist);
+}
+
+.kayn__slit {
+  fill: var(--abyss);
+}
+
+/* Jayce: la cabeza del martillo tapa el núcleo hasta que se abre. */
+.jayce__half {
+  fill: color-mix(in srgb, var(--mist) 13%, var(--abyss));
+  stroke: var(--mist);
+  stroke-width: 0.8;
+  stroke-linejoin: round;
+}
+
+.jayce__core {
+  fill: var(--gold);
+}
+
+.jayce__arcs .scene__stroke {
+  stroke: var(--gold);
+  stroke-dasharray: none;
+  stroke-width: 1;
+}
+
+.jayce__beam {
+  stroke: var(--gold);
+  stroke-width: 2.6;
+  stroke-linecap: round;
+}
+
+/* Nami: el agua que llena la piedra lunar y las olas. */
+.nami__water {
+  fill: rgb(var(--mist-rgb) / 0.5);
+}
+
+.nami__wave {
+  stroke: var(--mist-bright);
+  stroke-width: 1.2;
+  stroke-linecap: round;
+}
+
+[data-champion='zoe'] .scene__beat,
+[data-champion='nami'] .scene__beat {
   animation-duration: 3.6s;
+}
+
+[data-champion='kayn'] .scene__beat {
+  animation-duration: 1.7s;
 }
 
 [data-champion='zeri'] .scene__beat {
@@ -232,7 +486,31 @@
   object-position: 60% 24%;
 }
 
+[data-champion='kayn'] .hero__img {
+  object-position: 50% 26%;
+}
+
+[data-champion='jayce'] .hero__img {
+  object-position: 64% 16%;
+}
+
+[data-champion='nami'] .hero__img {
+  object-position: 62% 24%;
+}
+
 @media (max-width: 760px) {
+  [data-champion='kayn'] .hero__img {
+    object-position: 51% 20%;
+  }
+
+  [data-champion='jayce'] .hero__img {
+    object-position: 80% 16%;
+  }
+
+  [data-champion='nami'] .hero__img {
+    object-position: 76% 22%;
+  }
+
   [data-champion='zoe'] .hero__img {
     object-position: 50% 20%;
   }
@@ -295,7 +573,7 @@
 .picker__inner {
   position: relative;
   margin-block: auto;
-  width: min(100%, 60rem);
+  width: min(100%, 84rem);
   text-align: center;
 }
 
@@ -319,12 +597,13 @@
 }
 
 .picker__list {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(6, minmax(0, 1fr));
 }
 
 .pick {
   position: relative;
   display: block;
+  container-type: inline-size; /* los textos se miden con el ancho de la tarjeta */
   aspect-ratio: 3 / 5;
   overflow: hidden;
   border: 1px solid var(--line-strong);
@@ -411,6 +690,26 @@
   color: var(--ash);
 }
 
+/* En el selector caben seis: el texto se ajusta a lo que mide cada tarjeta. */
+.pick__body {
+  padding: clamp(0.55rem, 7cqw, 1.3rem);
+}
+
+.pick__body small {
+  font-size: clamp(0.46rem, 4.6cqw, 0.66rem);
+  letter-spacing: 0.16em;
+  line-height: 1.35;
+}
+
+.pick__body b {
+  font-size: clamp(1rem, 17cqw, 2.6rem);
+}
+
+.pick__body span {
+  font-size: clamp(0.66rem, 6.4cqw, 0.92rem);
+  line-height: 1.35;
+}
+
 .pick__here {
   position: absolute;
   top: 0.7rem;
@@ -457,8 +756,17 @@
 }
 
 /* ───────────── «Cambia de campeón», al final ───────────── */
+/* Cinco tarjetas: dos grandes arriba y tres debajo. */
 .others__list {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+
+.others__list li {
+  grid-column: span 2;
+}
+
+.others__list li:nth-child(-n + 2) {
+  grid-column: span 3;
 }
 
 .other {
@@ -477,6 +785,19 @@
 .other img {
   object-position: 55% 22%;
   transition: transform 1.4s var(--ease-out);
+}
+
+/* Cada arte tiene al campeón en otro sitio. */
+.other[data-champion-link='kayn'] img {
+  object-position: 50% 24%;
+}
+
+.other[data-champion-link='jayce'] img {
+  object-position: 60% 12%;
+}
+
+.other[data-champion-link='nami'] img {
+  object-position: 60% 20%;
 }
 
 .other:hover,
@@ -550,9 +871,28 @@
   color: transparent;
 }
 
+@media (max-width: 1100px) {
+  .picker__inner {
+    width: min(100%, 46rem);
+  }
+
+  .picker__list {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
 @media (max-width: 760px) {
   .others__list {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .others__list li,
+  .others__list li:nth-child(-n + 2) {
+    grid-column: auto;
+  }
+
+  .other {
+    aspect-ratio: 2 / 1;
   }
 
   .nav__brand svg {

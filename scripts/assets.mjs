@@ -91,16 +91,81 @@ const CHAMPIONS = {
     ],
     theme: 'jDXCgs5SRfw',
   },
+  kayn: {
+    dd: 'Kayn',
+    key: 141,
+    hero: universe('6513f8a9eb12f5a3c06601b0d75b8b05542b2296-1920x1134'),
+    skins: [0, 1, 2, 8, 9, 15, 20, 26],
+    animated: [],
+    region: {
+      image: universe('1691574092da433ea3a4c896c96f8c87d5f7e45a-1920x888'),
+      video: universeVideo('a9b6b551e2589189615eb4f7d56a17862ff3a882'),
+    },
+    places: [
+      universe('e8a24e6e60fe602dae0b9211b58465ec689a8d03-1920x737', 'universe_live'),
+      universe('3345032f09b6067031320bcb39526f3912ebbeb5-1920x1080', 'universe_live'),
+      universe('72ad1322d9a8b12047f23f9f7d344de6735e54fc-1920x1079', 'universe_live'),
+      universe('5b2f763df14096727e8b38405392126034ab9899-1920x888', 'universe_live'),
+    ],
+    theme: 'svMcbb0illY',
+  },
+  jayce: {
+    dd: 'Jayce',
+    key: 126,
+    hero: universe('0dc3d5cacb41b3dfb73bcc8255bb22e9984f5a68-1215x717'),
+    skins: [0, 3, 5, 15, 25, 35, 36, 38],
+    animated: [],
+    region: {
+      image: universe('6c77423961def6e3a82d9a36545782f1a06386e0-4681x2114'),
+      video: universeVideo('2b8b859578a41fc8a9272dacc0bdd6405a248c10'),
+    },
+    places: [
+      universe('424d067e9e99e079462dc8067bd6c1c8bb1097b2-1920x839'),
+      universe('7a12e95392eb5446a9224e044e4c0c45b8cfb850-1920x711', 'universe_live'),
+      universe('d6e1ea86cef1a4de4e10720a2d0883ae05a5d697-1920x885'),
+      universe('529e35506fb3f3889bed61f30a69789c3385ec1f-1920x939', 'universe_live'),
+    ],
+    theme: 'lMpTNjCjUj4',
+  },
+  nami: {
+    dd: 'Nami',
+    key: 267,
+    hero: universe('e42e42fb196ed82d51fb13b9d01f985bc28bb16c-1215x717'),
+    skins: [0, 7, 9, 15, 24, 42, 51, 68],
+    animated: [],
+    // Nami no pertenece a ninguna región: su territorio es el mar de los marai
+    // (portada del cómic «Hacia el abismo») y no tiene video de paisaje.
+    region: { image: universe('a880c50cabe9fc3d20a98a3bf17b365c5039abef-1920x1251') },
+    places: [
+      universe('8f8cc99d35c30255602c13f6fa932cfae2ed7d22-1920x986', 'universe_live'),
+      universe('f8b550becb50f7ee601718f9bc2a4462cb71e837-1920x1112', 'universe_live'),
+      universe('8d1e6c6954be9d1caec2c913ea8e554a3532dadb-1893x955'),
+      universe('f8e81eab28158e1df0460581aeaccf7de355a765-753x541', 'universe_live'),
+    ],
+    theme: 'yeyN_lMTppQ',
+  },
 };
+
+/** Rangos de las clasificatorias, de menor a mayor (nombre de archivo en Community Dragon). */
+const TIERS = ['iron', 'bronze', 'silver', 'gold', 'platinum', 'emerald', 'diamond', 'master', 'grandmaster', 'challenger'];
+/** Posiciones de la Grieta del Invocador. */
+const LANES = ['top', 'jungle', 'middle', 'bottom', 'utility'];
+const CLIENT = 'https://raw.communitydragon.org/latest/plugins/rcp-fe-lol-static-assets/global/default';
+/** Recorte cuadrado de los emblemas y de sus videos de ascenso (lienzo de 1280 × 720). */
+const CREST = { left: 400, top: 101, size: 480 };
 
 /** Emblemas de región que se muestran sobre el mapa. */
 const REGIONS = ['bilgewater', 'demacia', 'freljord', 'ionia', 'ixtal', 'noxus', 'piltover-zaun', 'shadow-isles', 'shurima', 'targon'];
 
-/** Campeones que aparecen como habitantes de alguna de las tres regiones (id de Data Dragon). */
+/** Campeones que aparecen como habitantes de alguna de las regiones (id de Data Dragon). */
 const DWELLERS = [
   'Viego', 'Thresh', 'Hecarim', 'Kalista', 'Karthus', 'Yorick', 'Gwen', 'Elise', 'Maokai', 'Vex',
   'Zoe', 'AurelionSol', 'Aphelios', 'Diana', 'Leona', 'Pantheon', 'Soraka', 'Taric',
   'Zeri', 'Ekko', 'Jinx', 'Viktor', 'Warwick', 'Janna', 'Blitzcrank', 'DrMundo', 'Singed', 'Twitch', 'Urgot', 'Zac', 'Ziggs', 'Renata',
+  'Kayn', 'Zed', 'Ahri', 'Akali', 'Hwei', 'Irelia', 'Ivern', 'Jhin', 'Karma', 'Kennen', 'LeeSin', 'Lillia', 'MasterYi', 'Rakan',
+  'Sett', 'Shen', 'Syndra', 'Varus', 'MonkeyKing', 'Xayah', 'Yasuo', 'Yone', 'Yunara',
+  'Jayce', 'Caitlyn', 'Camille', 'Ezreal', 'Heimerdinger', 'Orianna', 'Seraphine', 'Vi',
+  'Nami',
 ];
 
 const exists = (file) => access(file).then(() => true, () => false);
@@ -198,7 +263,7 @@ async function champion(id) {
 
   console.log('Región');
   await variants(await download(c.region.image, `${id}-region.jpg`), path.join(img, 'region'), [1280, 1920]);
-  h264(await download(c.region.video, `${id}-region.webm`), path.join(video, 'region.mp4'), 28);
+  if (c.region.video) h264(await download(c.region.video, `${id}-region.webm`), path.join(video, 'region.mp4'), 28);
   for (const [i, url] of c.places.entries()) {
     await variants(await download(url, `${id}-lugar-${i}.jpg`), path.join(img, `lugar-${i}`), [640, 1280]);
   }
@@ -247,6 +312,49 @@ async function shared() {
     const icon = await download(`${DDRAGON}/${PATCH}/img/champion/${name}.png`, `shared-campeon-${name}.png`);
     await sharp(icon).resize(96).webp({ quality: 82 }).toFile(path.join(img, `campeon-${name.toLowerCase()}.webp`));
   }
+
+  console.log('Rangos');
+  const video = path.join(PUBLIC, 'video', 'shared');
+  await mkdir(video, { recursive: true });
+  const { left, top, size } = CREST;
+  for (const tier of TIERS) {
+    // El emblema y su video de ascenso comparten lienzo: con el mismo recorte
+    // quedan alineados y la imagen puede relevar al video cuando termina.
+    const emblem = await download(`${CLIENT}/images/ranked-emblem/emblem-${tier}.png`, `shared-rango-${tier}.png`);
+    const crop = await sharp(await sharp(emblem).resize(1280, 720).png().toBuffer())
+      .extract({ left, top, width: size, height: size })
+      .png()
+      .toBuffer();
+    await sharp(crop).webp({ quality: 86, alphaQuality: 90 }).toFile(path.join(img, `rango-${tier}-${size}.webp`));
+    // Miniatura para la escalera: el emblema solo, sin el aire del lienzo.
+    await sharp(await sharp(crop).trim({ threshold: 8 }).png().toBuffer())
+      .resize(120, 120, { fit: 'contain', background: { r: 0, g: 0, b: 0, alpha: 0 } })
+      .webp({ quality: 84, alphaQuality: 90 })
+      .toFile(path.join(img, `rango-${tier}-mini.webp`));
+    // El video trae transparencia (VP9): se compone sobre negro y se recorta.
+    const clip = await download(`${CLIENT}/videos/ranked/tier-promotion-to-${tier}.webm`, `shared-rango-${tier}.webm`);
+    ffmpeg([
+      '-c:v', 'libvpx-vp9', '-i', clip, '-an',
+      '-filter_complex',
+      `color=black:s=1280x720:r=30[bg];[bg][0:v]overlay=shortest=1,crop=${size}:${size}:${left}:${top},format=yuv420p`,
+      '-c:v', 'libx264', '-preset', 'slow', '-crf', '26', '-movflags', '+faststart',
+      path.join(video, `rango-${tier}.mp4`),
+    ]);
+  }
+
+  console.log('Posiciones y minimapa');
+  for (const lane of LANES) {
+    const icon = await readFile(await download(`${CLIENT}/svg/position-${lane}.svg`, `shared-posicion-${lane}.svg`), 'utf8');
+    // Se quita la hoja de estilos del cliente y los colores fijos: el icono toma el color del texto.
+    const clean = icon
+      .replace(/<\?xml[^>]*\?>\s*/g, '')
+      .replace(/ class="[^"]*"/g, '')
+      .replace(/fill="#785a28"/g, 'fill="currentColor"')
+      .replace(/fill="#c8aa6e"/g, 'fill="currentColor"');
+    await writeFile(path.join(img, `posicion-${lane}.svg`), clean);
+  }
+  const rift = await download(`${DDRAGON}/${PATCH}/img/map/map11.png`, 'shared-grieta.png');
+  await sharp(rift).webp({ quality: 88 }).toFile(path.join(img, 'grieta.webp'));
 }
 
 await mkdir(CACHE, { recursive: true });

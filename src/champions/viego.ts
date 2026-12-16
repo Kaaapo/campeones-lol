@@ -7,6 +7,7 @@ export const viego: Champion = {
   name: 'Viego',
   title: 'El Rey Arruinado',
   icon: 'Viego',
+  lane: 'jungle',
 
   hero: {
     eyebrow: 'Islas de la Sombra · League of Legends',

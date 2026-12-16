@@ -512,7 +512,7 @@ html.has-cursor * {
 
 /* En anchos intermedios no caben los enlaces y la etiqueta: queda el icono,
    y el texto sigue disponible para lectores de pantalla. */
-@media (min-width: 761px) and (max-width: 1020px) {
+@media (min-width: 761px) and (max-width: 1279px) {
   .sound__label {
     position: absolute;
     width: 1px;
@@ -591,7 +591,7 @@ html.has-cursor * {
   content: '';
   position: absolute;
   inset: 0;
-  background: linear-gradient(to top, rgb(var(--abyss-rgb) / 0.9), transparent 55%);
+  background: radial-gradient(closest-side, rgb(var(--abyss-rgb) / 0.35), transparent);
   pointer-events: none;
 }
 
@@ -634,14 +634,19 @@ html.has-cursor * {
   transform: translate(-50%, -50%) scale(1.1);
 }
 
+/* Franja esmerilada: la carátula suele traer su propio rótulo en esa zona, y
+   sin ella el título quedaría encima de otro texto. */
 .music__meta {
   position: absolute;
-  left: clamp(1rem, 3vw, 2.2rem);
-  right: clamp(1rem, 3vw, 2.2rem);
-  bottom: clamp(0.9rem, 2.6vw, 1.9rem);
+  inset: auto 0 0;
   z-index: 1;
   display: grid;
   gap: 0.3rem;
+  padding: clamp(0.8rem, 2vw, 1.3rem) clamp(1rem, 3vw, 2.2rem);
+  border-top: 1px solid var(--line);
+  background: rgb(var(--abyss-rgb) / 0.82);
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
 }
 
 .music__meta b {
@@ -686,16 +691,33 @@ html.has-cursor * {
   white-space: nowrap;
 }
 
+@media (min-width: 761px) and (max-width: 1279px) {
+  /* Seis enlaces en una tableta: letra y huecos algo más chicos para que quepan. */
+  .nav {
+    gap: 0.8rem;
+  }
+
+  .nav__links {
+    gap: 0.8rem;
+    font-size: 0.62rem;
+    letter-spacing: 0.12em;
+  }
+
+  .sound {
+    margin-left: 0;
+  }
+}
+
 @media (min-width: 761px) and (max-width: 1020px) {
   .nav__brand span {
     display: none;
   }
+}
 
-  .nav__links {
-    gap: 0.95rem;
-    font-size: 0.68rem;
-    letter-spacing: 0.16em;
-  }
+/* El botón del campeón no se encoge: es lo último que debe ceder en la barra. */
+.nav__brand,
+.nav__brand img {
+  flex: none;
 }
 
 /* ───────────── Reproductor del tema: en su sección o en ventana pequeña ───────────── */
@@ -1102,4 +1124,19 @@ html.has-cursor * {
 
 .volume--row input {
   width: clamp(7rem, 16vw, 11rem);
+}
+
+/* En pantallas chicas la franja del título no debe comerse la carátula. */
+@media (max-width: 760px) {
+  .music__meta {
+    padding-block: 0.6rem;
+  }
+
+  .music__meta small {
+    display: none;
+  }
+
+  .music__play {
+    top: 40%;
+  }
 }

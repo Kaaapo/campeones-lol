@@ -8,6 +8,7 @@ export const zeri: Champion = {
   name: 'Zeri',
   title: 'La Chispa de Zaun',
   icon: 'Zeri',
+  lane: 'bot',
 
   hero: {
     eyebrow: 'Zaun · League of Legends',
@@ -102,12 +103,12 @@ export const zeri: Champion = {
     region: 'piltover-zaun',
     name: 'Zaun',
     alt: 'Los niveles de Zaun, entre tuberías, vapores verdes y vitrales',
-    lead: 'Zaun es un gran distrito suburbano ubicado en la profundidad de los cañones y valles que rodean Piltover.',
+    lead: 'Zaun es un gran distrito suburbano ubicado en la profundidad de los cañones y valles que rodean Piltóver.',
     paragraphs: [
       'La poca luz que llega allí abajo se filtra por los vapores de las tuberías corroídas y se refleja en los vitrales de su arquitectura industrial. Aun sumida en una permanente luz crepuscular, Zaun progresa: su gente es enérgica y su cultura es rica.',
       'Zeri nació aquí, en una familia de clase trabajadora. Pelea por su barrio contra los quimobarones, los poderosos que se reparten el control de la ciudad.',
     ],
-    home: 'En el istmo que une Valoran con Shurima. Zaun queda en los cañones, bajo Piltover.',
+    home: 'En el istmo que une Valoran con Shurima. Zaun queda en los cañones, bajo Piltóver.',
     placesTitle: 'Lugares de Zaun',
     dwellersTitle: 'Campeones de Zaun',
     places: [
@@ -123,7 +124,7 @@ export const zeri: Champion = {
         height: 1057,
         tag: 'La frontera',
         title: 'Los Mercados del Límite',
-        text: 'Se ubican en la frontera entre Piltover y Zaun, donde se cruzan las dos ciudades.',
+        text: 'Se ubican en la frontera entre Piltóver y Zaun, donde se cruzan las dos ciudades.',
       },
       {
         width: 1920,

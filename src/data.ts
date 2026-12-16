@@ -33,10 +33,10 @@ export const regions: Region[] = [
   { id: 'ionia', name: 'Jonia', x: 75.5, y: 24.7, text: 'El archipiélago del noreste.' },
   {
     id: 'piltover-zaun',
-    name: 'Piltover y Zaun',
+    name: 'Piltóver y Zaun',
     x: 59.8,
     y: 49.3,
-    text: 'Las ciudades del istmo que une Valoran con Shurima: Piltover arriba, Zaun debajo.',
+    text: 'Las ciudades del istmo que une Valoran con Shurima: Piltóver arriba, Zaun debajo.',
   },
   { id: 'noxus', name: 'Noxus', x: 52.9, y: 37.9, text: 'El imperio que domina el centro y el este de Valoran.' },
   { id: 'demacia', name: 'Demacia', x: 28.4, y: 38.5, text: 'El reino del oeste de Valoran.' },

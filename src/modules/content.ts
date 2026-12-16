@@ -50,6 +50,11 @@ export function renderHero(): void {
   title.style.setProperty('--letters', String(c.name.length)); // en móvil, un nombre corto se escribe más grande
   title.innerHTML = [...c.name].map((letter) => `<span aria-hidden="true">${letter}</span>`).join('');
 
+  // La portada se rellena aquí; hasta entonces su bloque está oculto, para que
+  // crecer de vacío a lleno no cuente como un salto de diseño si el navegador
+  // llegó a pintar antes de ejecutar este código.
+  document.documentElement.classList.add('hero-ready');
+
   $('[data-curtain-name]').textContent = c.name;
   $('[data-picker-open]').setAttribute('aria-label', `${c.name}: cambiar de campeón`);
   $('[data-voice-label]').textContent = `Escuchar a ${c.name}`;

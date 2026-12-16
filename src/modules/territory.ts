@@ -46,7 +46,7 @@ export function initTerritory(): void {
     $('[data-atlas-route]', atlas).innerHTML = `<path pathLength="1" d="${t.route.d}" data-route />`;
     world.insertAdjacentHTML(
       'beforeend',
-      `<div class="atlas__note" style="left:${t.route.x}%;top:${t.route.y}%" aria-hidden="true">
+      `<div class="atlas__note${t.route.inside ? ' atlas__note--inside' : ''}" style="left:${t.route.x}%;top:${t.route.y}%" aria-hidden="true">
         <span data-atlas-scale>${t.route.label}</span>
       </div>`,
     );
@@ -174,7 +174,8 @@ export function initTerritory(): void {
 
   // ───── Video de fondo: solo se descarga y corre cerca de la pantalla ─────
   const video = $<HTMLVideoElement>('[data-territory-video]');
-  if (!reducedMotion) {
+  if (t.still) video.remove();
+  else if (!reducedMotion) {
     video.addEventListener('playing', () => video.classList.add('is-on'), { once: true });
     new IntersectionObserver(
       ([entry]) => {

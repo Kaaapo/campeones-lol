@@ -244,6 +244,13 @@ export class Soundscape {
         this.tone(note, { decay: 2.6, gain: 0.03, wet: 0.9 });
         this.tone(note * 2, { decay: 1.4, gain: 0.008, wet: 0.9 });
         if (Math.random() < 0.4) this.tone(note * 1.5, { decay: 2, gain: 0.016, delay: 0.18, wet: 0.9 });
+      } else if (event === 'drop') {
+        // Burbujas: notas cortas que suben de tono, sueltas o en racimo.
+        const count = 1 + Math.floor(Math.random() * 3);
+        for (let i = 0; i < count; i++) {
+          const pitch = note * (1 + i * 0.12);
+          this.tone(pitch, { to: pitch * 1.7, decay: 0.16, gain: 0.03, delay: i * 0.13 + Math.random() * 0.05, wet: 0.85 });
+        }
       } else {
         // Chispazo: dos o tres chasquidos secos y agudos.
         const count = 2 + Math.floor(Math.random() * 2);

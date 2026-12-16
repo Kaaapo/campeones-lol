@@ -1,0 +1,776 @@
+/* ─────────────────────────────────────────────────────────────────────────
+   Clasificatorias: la escalera de rangos y los carriles de la Grieta.
+   El color del rango elegido (--tier) tiñe el escenario; registrarlo como
+   color permite que el cambio de un rango a otro sea una transición.
+   ───────────────────────────────────────────────────────────────────────── */
+@property --tier {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #a39a97;
+}
+
+.ranked {
+  transition: --tier 0.7s ease;
+}
+
+.ranked .heading .lead {
+  margin: 1.4rem auto 0;
+  max-width: 36rem;
+  text-align: center;
+}
+
+/* ───────────── Rangos ───────────── */
+.tiers {
+  display: grid;
+  grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+  align-items: center;
+  gap: clamp(1.5rem, 2rem + 2vw, 4.5rem) clamp(1.5rem, 5vw, 5rem);
+}
+
+/* El escenario: un pozo oscuro con el borde encendido. El video del ascenso
+   viene sobre negro, así que se funde con el fondo del pozo sin recortes. */
+.tiers__stage {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: min(100%, 28rem);
+  aspect-ratio: 1;
+  margin-inline: auto;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, #000 58%, rgb(0 0 0 / 0.75) 78%, transparent 100%);
+}
+
+.tiers__stage::before {
+  content: '';
+  position: absolute;
+  inset: 4%;
+  border-radius: 50%;
+  border: 1px solid color-mix(in srgb, var(--tier) 55%, transparent);
+  box-shadow:
+    0 0 70px -6px color-mix(in srgb, var(--tier) 55%, transparent),
+    inset 0 0 60px -10px color-mix(in srgb, var(--tier) 40%, transparent);
+  pointer-events: none;
+}
+
+.tiers__ring {
+  position: absolute;
+  inset: -3%;
+  border: 1px dashed color-mix(in srgb, var(--tier) 38%, transparent);
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.tiers__ring--inner {
+  inset: 11%;
+  border-style: solid;
+  border-color: transparent;
+  border-top-color: color-mix(in srgb, var(--tier) 70%, transparent);
+  border-bottom-color: color-mix(in srgb, var(--tier) 22%, transparent);
+}
+
+.tiers__video,
+.tiers__crest {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  transition: opacity 0.55s ease;
+}
+
+.tiers__video {
+  object-fit: cover;
+  opacity: 0;
+  /* Los destellos se apagan antes de llegar al borde del pozo. */
+  -webkit-mask-image: radial-gradient(closest-side, #000 70%, transparent 96%);
+  mask-image: radial-gradient(closest-side, #000 70%, transparent 96%);
+}
+
+.tiers__stage.is-forging .tiers__video {
+  opacity: 1;
+}
+
+.tiers__stage.is-forging .tiers__crest {
+  opacity: 0;
+}
+
+.tiers__emblem {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Destello que recorre el emblema: una franja de luz recortada con su silueta. */
+.tiers__sheen {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  -webkit-mask: var(--emblem) center / contain no-repeat;
+  mask: var(--emblem) center / contain no-repeat;
+}
+
+.tiers__sheen::before {
+  content: '';
+  position: absolute;
+  inset: 0 -30%;
+  background: linear-gradient(105deg, transparent 43%, rgb(255 255 255 / 0.7) 50%, transparent 57%);
+  transform: translateX(-75%);
+}
+
+.tiers__replay {
+  position: absolute;
+  right: 8%;
+  bottom: 8%;
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 50%;
+  background: rgb(var(--abyss-rgb) / 0.8);
+  color: var(--bone);
+  transition:
+    border-color 0.3s,
+    transform 0.6s var(--ease-out);
+}
+
+.tiers__replay svg {
+  width: 1.1rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.tiers__replay:hover {
+  border-color: var(--tier);
+  transform: rotate(-90deg);
+}
+
+/* Fichas: todas en la misma celda, solo se ve la del rango elegido. */
+.tiers__cards,
+.lanes__cards {
+  display: grid;
+}
+
+.tiers__card,
+.lanes__card {
+  grid-area: 1 / 1;
+  visibility: hidden;
+  opacity: 0;
+  transform: translateY(14px);
+  transition:
+    opacity 0.35s ease,
+    transform 0.5s var(--ease-out),
+    visibility 0s 0.35s;
+}
+
+.tiers__card.is-active,
+.lanes__card.is-active {
+  visibility: visible;
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 0.5s ease 0.12s,
+    transform 0.7s var(--ease-out) 0.12s,
+    visibility 0s;
+}
+
+.tiers__step,
+.lanes__kind {
+  margin: 0 0 0.7rem;
+  font-family: var(--font-display);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--tier);
+}
+
+.tiers__name {
+  margin: 0 0 1.1rem;
+  padding-block: 0.06em;
+  font-size: clamp(2.6rem, 1.4rem + 5vw, 5.6rem);
+  font-weight: 700;
+  line-height: 0.95;
+  text-transform: uppercase;
+  background: linear-gradient(180deg, #fff 18%, var(--tier) 92%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.tiers__text {
+  margin: 0 0 1.5rem;
+  max-width: 34rem;
+}
+
+.tiers__card .chips span {
+  color: var(--tier);
+}
+
+.tiers__next {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.7rem;
+  margin-top: 1.8rem;
+  padding: 0.75rem 1.4rem 0.75rem 1.1rem;
+  border: 1px solid color-mix(in srgb, var(--tier) 70%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--tier) 12%, transparent);
+  font-family: var(--font-display);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--bone);
+  transition:
+    background-color 0.3s,
+    transform 0.5s var(--ease-out);
+}
+
+.tiers__next svg {
+  width: 1.1rem;
+  fill: none;
+  stroke: var(--tier);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform 0.5s var(--ease-out);
+}
+
+.tiers__next:hover {
+  background: color-mix(in srgb, var(--tier) 24%, transparent);
+  transform: translateY(-2px);
+}
+
+.tiers__next:hover svg {
+  transform: translateY(-3px);
+}
+
+.tiers__next.is-top svg {
+  transform: rotate(180deg);
+}
+
+/* La escalera: los diez emblemas y una línea que se llena hasta el elegido. */
+.tiers__rail {
+  --progress: 0;
+  position: relative;
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  gap: 0.4rem;
+  padding-top: 1.4rem;
+}
+
+.tiers__track {
+  position: absolute;
+  top: 0;
+  left: 5%;
+  right: 5%;
+  height: 2px;
+  background: var(--line);
+}
+
+.tiers__track i {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--tier) 30%, transparent), var(--tier));
+  box-shadow: 0 0 12px var(--tier);
+  transform: scaleX(var(--progress));
+  transform-origin: left;
+  transition: transform 0.8s var(--ease-out);
+}
+
+.tier {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 0.45rem;
+  padding: 0.7rem 0.2rem 0.8rem;
+  border: 1px solid transparent;
+  border-radius: max(var(--radius), 4px);
+  color: var(--ash);
+  transition:
+    color 0.3s,
+    border-color 0.3s,
+    background-color 0.3s;
+}
+
+/* Marca de la escalera sobre cada rango */
+.tier::before {
+  content: '';
+  position: absolute;
+  top: calc(-1.4rem - 3px);
+  left: 50%;
+  width: 8px;
+  height: 8px;
+  margin-left: -4px;
+  border: 1px solid var(--line-strong);
+  border-radius: 50%;
+  background: var(--abyss);
+  transition:
+    background-color 0.4s,
+    border-color 0.4s,
+    transform 0.5s var(--ease-out);
+}
+
+.tier.is-passed::before,
+.tier[aria-selected='true']::before {
+  border-color: var(--tier);
+  background: var(--tier);
+}
+
+.tier[aria-selected='true']::before {
+  transform: scale(1.7);
+}
+
+.tier img {
+  width: min(100%, 4.4rem);
+  height: auto;
+  opacity: 0.5;
+  transition:
+    opacity 0.4s,
+    transform 0.6s var(--ease-out);
+}
+
+.tier span {
+  font-family: var(--font-display);
+  font-size: clamp(0.5rem, 0.42rem + 0.24vw, 0.66rem);
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: 0.14em;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.tier:hover,
+.tier:focus-visible,
+.tier[aria-selected='true'] {
+  color: var(--bone);
+}
+
+.tier:hover img,
+.tier:focus-visible img,
+.tier[aria-selected='true'] img {
+  opacity: 1;
+  transform: translateY(-4px) scale(1.12);
+}
+
+.tier[aria-selected='true'] {
+  border-color: color-mix(in srgb, var(--tier) 50%, transparent);
+  background: color-mix(in srgb, var(--tier) 10%, transparent);
+}
+
+.tiers__note {
+  grid-column: 1 / -1;
+  margin: -0.6rem 0 0;
+  font-size: 0.74rem;
+  text-align: center;
+  opacity: 0.7;
+}
+
+/* Con animaciones: los aros giran, el emblema flota y lo cruza un destello.
+   Solo mientras el escenario está en pantalla. */
+.motion .tiers__stage.is-live .tiers__ring {
+  animation: tier-spin 46s linear infinite;
+}
+
+.motion .tiers__stage.is-live .tiers__ring--inner {
+  animation: tier-spin 14s linear infinite reverse;
+}
+
+.motion .tiers__stage.is-live.is-forged .tiers__crest {
+  animation: tier-float 5.5s ease-in-out infinite;
+}
+
+.motion .tiers__stage.is-live.is-forged .tiers__sheen::before {
+  animation: tier-sheen 4.6s ease-in-out 0.8s infinite;
+}
+
+@keyframes tier-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes tier-float {
+  50% {
+    transform: translateY(-2.2%);
+  }
+}
+
+@keyframes tier-sheen {
+  0%,
+  55% {
+    transform: translateX(-75%);
+  }
+  100% {
+    transform: translateX(75%);
+  }
+}
+
+/* ───────────── Carriles ───────────── */
+.ranked__sub {
+  max-width: 44rem;
+}
+
+.ranked__sub p {
+  margin: 0 0 clamp(1.8rem, 4vw, 3rem);
+}
+
+.lanes {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+  align-items: center;
+  gap: clamp(1.5rem, 5vw, 5rem);
+}
+
+.rift {
+  width: min(100%, 27rem);
+  margin: 0 auto;
+}
+
+.rift__map {
+  position: relative;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  background: #000;
+}
+
+.rift__map img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  filter: saturate(0.5) brightness(0.6);
+}
+
+.rift__overlay {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.rift__lane {
+  opacity: 0;
+  transition: opacity 0.45s ease;
+}
+
+.rift__lane.is-active {
+  opacity: 1;
+}
+
+/* El carril se dibuja de la base azul a la roja al elegirlo. */
+.rift__lane path:not(.rift__zone) {
+  fill: none;
+  stroke: var(--mist);
+  stroke-width: 24;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  filter: drop-shadow(0 0 9px rgb(var(--mist-rgb) / 0.9));
+  transition: stroke-dashoffset 0s 0.45s;
+}
+
+.rift__lane.is-active path:not(.rift__zone) {
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 1s var(--ease-out);
+}
+
+/* El soporte acompaña al tirador: una línea fina junto al carril inferior. */
+.rift__lane path.rift__escort:not(.rift__zone) {
+  stroke: var(--mist-bright);
+  stroke-width: 8;
+  stroke-dasharray: 0.03 0.022;
+  stroke-linecap: butt;
+}
+
+.rift__zone {
+  fill: rgb(var(--mist-rgb) / 0.22);
+  stroke: var(--mist);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 0 10px rgb(var(--mist-rgb) / 0.6));
+}
+
+.rift__camp {
+  fill: rgb(var(--mist-rgb) / 0.25);
+  stroke: var(--mist-bright);
+  stroke-width: 2.5;
+}
+
+.rift__ward {
+  fill: var(--gold);
+  stroke: var(--abyss);
+  stroke-width: 3;
+}
+
+.rift__tag {
+  position: absolute;
+  padding: 0.16rem 0.5rem;
+  border-radius: 999px;
+  background: rgb(var(--abyss-rgb) / 0.82);
+  font-family: var(--font-display);
+  font-size: 0.56rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--bone);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.rift__tag--base {
+  background: none;
+  color: var(--ash);
+}
+
+.motion .rift__lane.is-active :is(.rift__camp, .rift__ward) {
+  animation: rift-pulse 2.4s ease-in-out infinite;
+}
+
+.motion .rift__lane.is-active :is(.rift__camp, .rift__ward):nth-of-type(2n) {
+  animation-delay: 0.8s;
+}
+
+@keyframes rift-pulse {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+.lanes__tabs {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0.5rem;
+  margin-bottom: clamp(1.5rem, 3vw, 2.4rem);
+}
+
+.lane {
+  display: grid;
+  justify-items: center;
+  gap: 0.5rem;
+  padding: 0.9rem 0.3rem 0.8rem;
+  border: 1px solid var(--line);
+  border-radius: max(var(--radius), 4px);
+  background: rgb(var(--panel-rgb) / 0.5);
+  color: var(--ash);
+  transition:
+    color 0.3s,
+    border-color 0.3s,
+    background-color 0.3s,
+    transform 0.5s var(--ease-out);
+}
+
+.lane svg {
+  width: 1.9rem;
+  fill: currentColor;
+  transition: transform 0.6s var(--ease-out);
+}
+
+.lane span {
+  font-family: var(--font-display);
+  font-size: clamp(0.54rem, 0.46rem + 0.24vw, 0.68rem);
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.lane:hover,
+.lane:focus-visible {
+  border-color: var(--line-strong);
+  color: var(--bone);
+  transform: translateY(-3px);
+}
+
+.lane[aria-selected='true'] {
+  border-color: var(--mist);
+  background: rgb(var(--mist-rgb) / 0.12);
+  box-shadow: 0 14px 34px -20px var(--mist);
+  color: var(--mist-bright);
+}
+
+.lane[aria-selected='true'] svg {
+  transform: scale(1.14);
+}
+
+.lanes__kind {
+  color: var(--mist);
+}
+
+.lanes__name {
+  margin: 0 0 1rem;
+  font-size: clamp(1.8rem, 1.1rem + 2.6vw, 3.4rem);
+}
+
+.lanes__text {
+  margin: 0 0 1.4rem;
+}
+
+.lanes__facts {
+  display: grid;
+  margin: 0 0 1.5rem;
+  border-top: 1px solid var(--line);
+}
+
+.lanes__facts div {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1.5rem;
+  padding: 0.7rem 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.lanes__facts dt {
+  flex: none;
+  font-family: var(--font-display);
+  font-size: 0.66rem;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--mist);
+}
+
+.lanes__facts dd {
+  margin: 0;
+  font-size: 0.95em;
+  text-align: right;
+  color: var(--bone);
+}
+
+.lanes__players {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.lanes__players > span {
+  margin-right: 0.3rem;
+  font-family: var(--font-display);
+  font-size: 0.66rem;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--ash);
+}
+
+.player {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.3rem 1rem 0.3rem 0.3rem;
+  border: 1px solid color-mix(in srgb, var(--c) 45%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--c) 9%, transparent);
+  font-family: var(--font-display);
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--bone);
+  transition:
+    background-color 0.3s,
+    transform 0.5s var(--ease-out);
+}
+
+.player img {
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+}
+
+.player:hover {
+  background: color-mix(in srgb, var(--c) 24%, transparent);
+  transform: translateY(-2px);
+}
+
+.player.is-current {
+  border-color: var(--c);
+}
+
+@media (max-width: 900px) {
+  .tiers,
+  .lanes {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .tiers__stage {
+    width: min(100%, 21rem);
+  }
+
+  .tiers__info {
+    text-align: center;
+  }
+
+  .tiers__text {
+    margin-inline: auto;
+  }
+
+  .tiers__card .chips {
+    justify-content: center;
+  }
+
+  .rift {
+    width: min(100%, 23rem);
+  }
+}
+
+@media (max-width: 760px) {
+  /* Dos filas de cinco: la línea de la escalera ya no tendría sentido. */
+  .tiers__rail {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    padding-top: 0;
+  }
+
+  .tiers__track,
+  .tier::before {
+    display: none;
+  }
+
+  .tier {
+    padding-inline: 0.1rem;
+  }
+
+  .tier span {
+    letter-spacing: 0.06em;
+  }
+
+  .lanes__tabs {
+    gap: 0.35rem;
+  }
+
+  .lane svg {
+    width: 1.6rem;
+  }
+
+  .lane span {
+    letter-spacing: 0.06em;
+  }
+
+  .lanes__facts div {
+    flex-direction: column;
+    gap: 0.2rem;
+  }
+
+  .lanes__facts dd {
+    text-align: left;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ranked,
+  .tiers__card,
+  .lanes__card,
+  .rift__lane path {
+    transition: none;
+  }
+}
