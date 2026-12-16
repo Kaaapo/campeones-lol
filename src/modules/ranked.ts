@@ -83,7 +83,9 @@ function initTiers(): void {
 
   /** La silueta del emblema recorta el destello; no se pide hasta que hace falta. */
   const dress = () => {
-    if (near) stage.style.setProperty('--emblem', `url("${big(tiers[current].id)}")`);
+    // Dirección absoluta: dentro de una variable CSS, una ruta relativa se
+    // resolvería desde la carpeta de la hoja de estilos y no desde la página.
+    if (near) stage.style.setProperty('--emblem', `url("${new URL(big(tiers[current].id), document.baseURI).href}")`);
   };
 
   /** El emblema queda quieto: la imagen releva al video. */
