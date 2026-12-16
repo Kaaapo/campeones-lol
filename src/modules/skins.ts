@@ -100,7 +100,7 @@ export function initSkins(): void {
 
     living?.hide();
     current = index;
-    sfx('whoosh');
+    sfx(dir > 0 ? 'next' : 'prev');
     markThumb(index);
     root.style.setProperty('--accent', skin.accent); // la sección toma el color del aspecto
     live.textContent = `${skin.name}, aspecto ${index + 1} de ${skins.length}`;

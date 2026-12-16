@@ -250,9 +250,9 @@ export const kayn: Champion = {
   ],
 
   theme: {
-    youtubeId: 'svMcbb0illY',
+    soundcloud: 332936378,
     title: 'Kayn, the Shadow Reaper',
-    note: 'Música oficial de League of Legends · Riot Games',
+    note: 'Tema oficial · League of Legends en SoundCloud',
   },
 
   footer: 'O Kayn somete el arma a su voluntad, o la cuchilla lo consume por completo.',

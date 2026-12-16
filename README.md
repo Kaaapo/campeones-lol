@@ -52,7 +52,8 @@ Cambiar de campeón es navegar a la misma página con otro parámetro. Para que 
 | GSAP (ScrollTrigger, SplitText) | Animaciones ligadas al scroll y de texto |
 | Lenis | Scroll suave |
 | WebGL | Niebla de la portada y aspectos en movimiento, con sombreadores escritos a mano |
-| Web Audio | Ambiente sonoro sintetizado y efectos |
+| Web Audio | Ambiente sonoro sintetizado y efectos del juego |
+| Reproductor de SoundCloud | Tema oficial de cada campeón, desde la cuenta de League of Legends |
 | sharp y ffmpeg | Optimización de imágenes, videos y audio (solo al preparar recursos) |
 
 ## Estructura
@@ -70,15 +71,16 @@ src/
   modules/
     content.ts          Rellena la plantilla con los datos del campeón
     selector.ts         Selector de campeón y telón de cambio
+    intro.ts            Tráiler de entrada
     scenes.ts           Escena fijada de cada campeón
     abilities.ts        Selector de habilidades y video
     skins.ts            Galería de aspectos
     living.ts           Aspectos en movimiento (video oficial o sombreador)
     territory.ts        Mapa de Runaterra, lugares y campeones de la región
     ranked.ts           Rangos (video de ascenso y emblema) y carriles sobre el minimapa
-    music.ts            Tema oficial: solo música, video en su sección o en ventana pequeña
-    audio.ts            Botón de sonido, voz y efectos
-    soundscape.ts       Ambiente sintetizado con Web Audio
+    music.ts            Tema oficial: reproductor de SoundCloud, en su sección o en ventana pequeña
+    audio.ts            Botón de sonido, volumen, voz y efectos
+    soundscape.ts       Ambiente sintetizado y efectos grabados del juego, con Web Audio
     mist.ts             Niebla de la portada en WebGL
     motion.ts           Scroll suave y animaciones
     dom.ts              Utilidades
@@ -94,8 +96,9 @@ public/
   img/<campeón>/        Portada, aspectos, habilidades, región
   img/shared/           Mapa, emblemas de región, iconos de campeones, emblemas de rango y minimapa
   video/<campeón>/      Habilidades, región y splash animado
-  video/shared/         Animación de ascenso de cada rango
+  video/shared/         Animación de ascenso de cada rango y tráiler de entrada
   audio/<campeón>/      Voz y sello de selección
+  audio/shared/         Sonidos de interfaz del cliente y del mapa, y el de ascenso de cada rango
 ```
 
 ## Qué cambia de un campeón a otro
@@ -105,10 +108,11 @@ public/
 - **Escena fijada:** a Viego se le parte el corazón y llega «La Ruina»; a Zoe se le abre un portal y la estrella se cuela por él; el rayo de Zeri se carga hasta descargarse; Rhaast abre el ojo en la guadaña de Kayn y la sombra se separa del filo; el martillo de Jayce se abre y dispara su núcleo hextech; la marea llena la piedra lunar de Nami.
 - **Contenido:** cita, biografía, historia en cinco capítulos, habilidades con sus videos, atributos y aspectos.
 - **Territorio:** las Islas de la Sombra, Targón, Zaun, Jonia, Piltóver o el mar de los marai, con su paisaje, su ubicación en el mapa de Runaterra, cuatro lugares y los campeones de la región.
-- **Sonido:** ambiente propio (viento y espectros, campanillas, zumbido eléctrico y chispazos, o burbujas que suben), su voz y su tema oficial.
+- **Sonido:** ambiente propio sintetizado (viento y espectros, campanillas, zumbido eléctrico y chispazos, o burbujas que suben), su voz y su tema oficial.
 
 ## Secciones
 
+- **Tráiler de entrada:** al abrir el sitio en escritorio, una vez por sesión, se ve el video de portada del sitio oficial de League of Legends antes de pasar a la página del campeón; se cierra con «Entrar» o con Escape. En el móvil no arranca solo (son 3 MB), pero el botón «Ver tráiler del juego» de la portada lo abre en cualquier pantalla.
 - **Portada:** entrada con un tajo de luz, título letra por letra y niebla que se aparta con el cursor.
 - **Campeón:** su cita, que se enciende palabra por palabra, su biografía y su ficha.
 - **Escena fijada:** avanza con el scroll.
@@ -117,7 +121,8 @@ public/
 - **Habilidades:** videos oficiales, atajos Q, W, E y R, destello al cambiar y onda de choque en la definitiva.
 - **Atributos:** valoraciones y atributos base con contadores animados.
 - **Aspectos:** barrido con un filo de luz; cada aspecto tiñe la sección con su color y cobra movimiento (video oficial si lo tiene, o un sombreador WebGL que hace ondular y latir las zonas brillantes).
-- **Banda sonora:** el botón «Tema» de la barra solo hace sonar la música; el video está en su sección y puede pasar a una ventana pequeña flotante. Es un único reproductor que nunca se mueve dentro del documento (la ventana pequeña es el mismo elemento con `position: fixed`), así que la música no se corta. Tiene control de volumen en la barra y en la sección.
+- **Banda sonora:** el botón «Tema» de la barra hace sonar el tema oficial desde cualquier parte de la página; el reproductor está en su sección y puede pasar a una ventana pequeña flotante. Es un único reproductor que nunca se mueve dentro del documento (la ventana pequeña es el mismo elemento con `position: fixed`), así que la música no se corta. Tiene control de volumen en la barra y en la sección. Suena con el reproductor de SoundCloud, desde la cuenta oficial de League of Legends: antes usaba YouTube, que antepone anuncios a la pista.
+- **Sonido:** el botón «Sonido» enciende el ambiente del campeón y los efectos, con su propio deslizador de volumen (se recuerda entre visitas). Los efectos de las interacciones son los del juego: los de la interfaz del cliente al pasar, pulsar, abrir el selector o fijar un campeón; los del mapa interactivo de Runaterra en el territorio; y el del ascenso de cada rango, que acompaña a su animación.
 - **Rankeds:** los diez rangos de las clasificatorias, de Hierro a Retador. Al elegir uno se reproduce su animación oficial de ascenso (el emblema se forja con luz) y, cuando termina, la releva la imagen nítida del emblema, que queda flotando con un destello recortado con su propia silueta. El video y la imagen salen del mismo recorte, así que el relevo no se nota. Debajo, los cinco carriles sobre el minimapa de la Grieta del Invocador: cada posición dibuja su recorrido, explica qué hace y enlaza a los campeones del sitio que la juegan. Se abre el carril del campeón de la página.
 - **Cambia de campeón:** acceso directo a los otros cinco.
 
@@ -127,10 +132,10 @@ Medido con Lighthouse sobre la versión compilada:
 
 | | Rendimiento | Accesibilidad | Buenas prácticas | SEO |
 | --- | --- | --- | --- | --- |
-| Escritorio | 100 | 100 | 100 | 100 |
-| Móvil | ~88 | 100 | 100 | 100 |
+| Escritorio | 99-100 | 100 | 100 | 100 |
+| Móvil | ~89 | 100 | 100 | 100 |
 
-El valor de móvil varía entre 84 y 91 según la página, la corrida y la carga del equipo al medir. El desplazamiento de diseño (CLS) es 0 en todas.
+El valor de móvil varía entre 86 y 91 según la página, la corrida y la carga del equipo al medir. El desplazamiento de diseño (CLS) es 0 en todas.
 
 Decisiones que lo sostienen:
 
@@ -140,7 +145,8 @@ Decisiones que lo sostienen:
 - Las animaciones mueven únicamente `transform` y `opacity`, que no obligan a recalcular el diseño.
 - El arranque está repartido en pasos pequeños, cediendo el control al navegador entre uno y otro.
 - Los sombreadores WebGL se compilan en segundo plano y se detienen cuando no están en pantalla.
-- El sonido y YouTube no cuestan nada al cargar: se crean con el primer clic.
+- El sonido y el reproductor de SoundCloud no cuestan nada al cargar: se crean con el primer clic, y los efectos grabados (unos 220 KB en total) se descargan al encender el sonido.
+- Al cambiar de campeón, la tipografía y la portada del nuevo ya están en caché (se piden por adelantado) y el telón no se levanta hasta que están listas.
 - Tipografías alojadas en el propio sitio. La de Kayn tiene una sustituta con sus mismas métricas, para que el cambio de fuente no mueva nada.
 - El bloque de texto de la portada permanece oculto hasta que el script lo rellena: así crecer de vacío a lleno no produce un salto.
 - Los videos de ascenso de los rangos pesan entre 85 y 250 KB y solo se descargan al elegir el rango, con la sección en pantalla.
@@ -148,7 +154,7 @@ Decisiones que lo sostienen:
 
 ## Créditos y aviso legal
 
-Arte, videos, voces y sellos sonoros, textos de habilidades, citas y biografías cortas: Riot Games, obtenidos de Data Dragon, Community Dragon y el Universo de League of Legends. Los emblemas de rango, sus animaciones de ascenso, los iconos de posición y el minimapa vienen del cliente del juego, a través de Community Dragon y Data Dragon. El mapa de Runaterra y los emblemas de región vienen del mapa interactivo oficial (map.leagueoflegends.com); los paisajes e ilustraciones de cada región, de su ficha en el Universo. La música se reproduce incrustada desde canales oficiales de League of Legends en YouTube; no se copia.
+Arte, videos, voces y sellos sonoros, textos de habilidades, citas y biografías cortas: Riot Games, obtenidos de Data Dragon, Community Dragon y el Universo de League of Legends. Los emblemas de rango, sus animaciones de ascenso, los iconos de posición y el minimapa vienen del cliente del juego, a través de Community Dragon y Data Dragon. El mapa de Runaterra y los emblemas de región vienen del mapa interactivo oficial (map.leagueoflegends.com); los paisajes e ilustraciones de cada región, de su ficha en el Universo. El tráiler de entrada es el video de portada del sitio oficial de League of Legends. Los sonidos de interfaz son los del cliente del juego (Community Dragon) y los del mapa interactivo de Runaterra. La música se reproduce incrustada desde la cuenta oficial de League of Legends en SoundCloud; no se copia.
 
 Son redacción propia, basada en las biografías oficiales: los capítulos de la historia de cada campeón, las frases de la escena fijada, los títulos de sección y las frases que ubican cada región en el mapa. También lo son las descripciones de los rangos y de los carriles.
 

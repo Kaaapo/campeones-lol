@@ -10,7 +10,7 @@
 //    sitio que lo juegan.
 import { champion, championUrl, roster } from '../champions';
 import { lanes, tiers } from '../ranked';
-import { sfx } from './audio';
+import { rankSound, sfx } from './audio';
 import { $, $$, asset, reducedMotion } from './dom';
 
 /** Segundos antes del final del video en que el emblema ya está quieto. */
@@ -102,7 +102,7 @@ function initTiers(): void {
     stage.classList.add('is-forging');
     video.src = asset(`video/shared/rango-${tiers[current].id}.mp4`);
     void video.play().catch(settle);
-    sfx('swell');
+    rankSound(tiers[current].id);
   };
 
   video.addEventListener('timeupdate', () => {
@@ -246,7 +246,7 @@ function initLanes(): void {
     const tab = (event.target as Element).closest<HTMLButtonElement>('.lane');
     if (!tab) return;
     select(Number(tab.dataset.index));
-    sfx('hover');
+    sfx('tab');
   });
   tabList.addEventListener('keydown', (event) => {
     const target = arrows(event, current, lanes.length);

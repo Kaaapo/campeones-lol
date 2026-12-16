@@ -246,9 +246,9 @@ export const jayce: Champion = {
   ],
 
   theme: {
-    youtubeId: 'lMpTNjCjUj4',
+    soundcloud: 55629239,
     title: 'Jayce, the Defender of Tomorrow',
-    note: 'Música oficial de League of Legends · Riot Games',
+    note: 'Tema oficial · League of Legends en SoundCloud',
   },
 
   footer: 'Si somos listos, Piltóver podrá resistir ante cualquier amenaza.',

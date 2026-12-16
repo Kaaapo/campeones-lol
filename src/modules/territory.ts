@@ -104,7 +104,7 @@ export function initTerritory(): void {
     atlas.classList.toggle('is-zoomed', zoomed);
     zoomButton.setAttribute('aria-pressed', String(zoomed));
     zoomLabel.textContent = zoomed ? 'Ver toda Runaterra' : `Acercar a ${home.name}`;
-    sfx('whoosh');
+    sfx('zoom');
     // Con el origen en la esquina, un punto p del mapa queda en t + z·p. Se
     // elige t para dejar la región cerca del centro sin descubrir los bordes.
     const z = zoomed ? ZOOM : 1;
@@ -129,7 +129,10 @@ export function initTerritory(): void {
 
   for (const [i, button] of buttons.entries()) {
     const region = regions[i];
-    button.addEventListener('pointerenter', () => show(region));
+    button.addEventListener('pointerenter', () => {
+      if (region !== active) sfx('pin');
+      show(region);
+    });
     button.addEventListener('focus', () => show(region));
     button.addEventListener('click', () => {
       show(region);

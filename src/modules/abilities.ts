@@ -116,7 +116,7 @@ export function initAbilities(): void {
     });
     if (focus) buttons[next].focus({ preventScroll: true });
     loadVideo(ability);
-    if (!first) sfx(ability.key === 'r' ? 'impact' : 'slash');
+    if (!first) sfx(ability.key === 'r' ? 'confirm' : 'tab');
 
     if (first || reducedMotion) {
       fill(ability);

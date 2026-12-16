@@ -34,7 +34,6 @@ const universeVideo = (file) => `${UNIVERSE}/files/dsfx7636/universe/${file}.web
  *  · animated: aspectos con splash animado oficial.
  *  · region: paisaje (imagen y video) de su región en el Universo.
  *  · places: cuatro ilustraciones de la región.
- *  · theme: video del tema oficial en YouTube (solo se guarda la carátula).
  */
 const CHAMPIONS = {
   viego: {
@@ -53,7 +52,6 @@ const CHAMPIONS = {
       universe('ab3c2d4effe32c931570596363361436d64a2b19-1920x726', 'universe_live'),
       universe('ac8f27055808f5c375af1312c5584cae88124db0-1920x814', 'universe_live'),
     ],
-    theme: 'TCQ9MEZL1Y4',
   },
   zoe: {
     dd: 'Zoe',
@@ -71,7 +69,6 @@ const CHAMPIONS = {
       universe('07455820a21112e0a9f5406fbb686cb5224aa0ef-1868x948', 'universe_live'),
       universe('a031f7f74df484804016c943434afa2df8233e95-1920x935', 'universe_live'),
     ],
-    theme: 'ozYIo2O2b6E',
   },
   zeri: {
     dd: 'Zeri',
@@ -89,7 +86,6 @@ const CHAMPIONS = {
       universe('d7858e6a65fed5e14321604dbde4f144640bd795-1920x1067'),
       universe('54fe8ac32c74bb2ae488d24f918f83b9daaf894e-1526x1050'),
     ],
-    theme: 'jDXCgs5SRfw',
   },
   kayn: {
     dd: 'Kayn',
@@ -107,7 +103,6 @@ const CHAMPIONS = {
       universe('72ad1322d9a8b12047f23f9f7d344de6735e54fc-1920x1079', 'universe_live'),
       universe('5b2f763df14096727e8b38405392126034ab9899-1920x888', 'universe_live'),
     ],
-    theme: 'svMcbb0illY',
   },
   jayce: {
     dd: 'Jayce',
@@ -125,7 +120,6 @@ const CHAMPIONS = {
       universe('d6e1ea86cef1a4de4e10720a2d0883ae05a5d697-1920x885'),
       universe('529e35506fb3f3889bed61f30a69789c3385ec1f-1920x939', 'universe_live'),
     ],
-    theme: 'lMpTNjCjUj4',
   },
   nami: {
     dd: 'Nami',
@@ -142,7 +136,6 @@ const CHAMPIONS = {
       universe('8d1e6c6954be9d1caec2c913ea8e554a3532dadb-1893x955'),
       universe('f8e81eab28158e1df0460581aeaccf7de355a765-753x541', 'universe_live'),
     ],
-    theme: 'yeyN_lMTppQ',
   },
 };
 
@@ -151,6 +144,30 @@ const TIERS = ['iron', 'bronze', 'silver', 'gold', 'platinum', 'emerald', 'diamo
 /** Posiciones de la Grieta del Invocador. */
 const LANES = ['top', 'jungle', 'middle', 'bottom', 'utility'];
 const CLIENT = 'https://raw.communitydragon.org/latest/plugins/rcp-fe-lol-static-assets/global/default';
+/**
+ * Sonidos de interfaz del propio juego: los del cliente (Community Dragon) y
+ * los del mapa interactivo de Runaterra. Nombre con el que se guardan → origen.
+ */
+const CLIENT_SOUNDS = `${CLIENT}/sounds`;
+const SELECT_SOUNDS = 'https://raw.communitydragon.org/latest/plugins/rcp-fe-lol-champ-select/global/default/sounds';
+const MAP_SOUNDS = 'https://map.leagueoflegends.com/assets/audio';
+const SOUNDS = {
+  hover: `${CLIENT_SOUNDS}/sfx-uikit-grid-hover.ogg`,
+  click: `${CLIENT_SOUNDS}/sfx-uikit-button-generic-click.ogg`,
+  tab: `${CLIENT_SOUNDS}/sfx-uikit-grid-click.ogg`,
+  confirm: `${CLIENT_SOUNDS}/sfx-uikit-button-gold-click.ogg`,
+  next: `${CLIENT_SOUNDS}/sfx-collection-browse-right-click.ogg`,
+  prev: `${CLIENT_SOUNDS}/sfx-collection-browse-left-click.ogg`,
+  open: `${SELECT_SOUNDS}/sfx-cs-champgrid-button-open.ogg`,
+  close: `${SELECT_SOUNDS}/sfx-cs-champgrid-button-close.ogg`,
+  lock: `${SELECT_SOUNDS}/sfx-cs-lockin-button-click.ogg`,
+  pin: `${MAP_SOUNDS}/sfx-ui-hover-regions-01.mp3`,
+  region: `${MAP_SOUNDS}/sfx-ui-click-region-01.mp3`,
+  zoom: `${MAP_SOUNDS}/sfx-trans-zoom-toplevel-01.mp3`,
+};
+/** Video de portada del sitio oficial de League of Legends: el tráiler de la entrada. */
+const TRAILER = `${UNIVERSE}/files/dsfx7636/news/8ab3e227121c53aacab0c9b9f7a48adbc65db520.webm`;
+
 /** Recorte cuadrado de los emblemas y de sus videos de ascenso (lienzo de 1280 × 720). */
 const CREST = { left: 400, top: 101, size: 480 };
 
@@ -268,13 +285,6 @@ async function champion(id) {
     await variants(await download(url, `${id}-lugar-${i}.jpg`), path.join(img, `lugar-${i}`), [640, 1280]);
   }
 
-  console.log('Carátula del tema'); // solo la imagen: la música se reproduce desde YouTube
-  await variants(
-    await download(`https://i.ytimg.com/vi/${c.theme}/maxresdefault.jpg`, `${id}-tema.jpg`),
-    path.join(img, 'tema'),
-    [640, 1280],
-  );
-
   console.log('Voz'); // sello de la selección de campeón y sus dos frases en español latino
   const sounds = [
     ['sello', `default/v1/champion-sfx-audios/${c.key}.ogg`],
@@ -341,6 +351,31 @@ async function shared() {
       path.join(video, `rango-${tier}.mp4`),
     ]);
   }
+
+  console.log('Sonidos del juego');
+  const audio = path.join(PUBLIC, 'audio', 'shared');
+  await mkdir(audio, { recursive: true });
+  const mp3 = (source, name) => ffmpeg(['-i', source, '-c:a', 'libmp3lame', '-q:a', '5', path.join(audio, `${name}.mp3`)]);
+  for (const [name, url] of Object.entries(SOUNDS)) {
+    mp3(await download(url, `shared-sonido-${name}${path.extname(url)}`), name);
+  }
+  for (const tier of TIERS) {
+    // El sonido que acompaña a la animación de ascenso de cada rango.
+    mp3(await download(`${CLIENT_SOUNDS}/ranked/sfx-tier-wings-promotion-to-${tier}.ogg`, `shared-sonido-rango-${tier}.ogg`), `rango-${tier}`);
+  }
+
+  console.log('Tráiler');
+  const trailer = await download(TRAILER, 'shared-trailer.webm');
+  ffmpeg([
+    '-i', trailer, '-an',
+    '-vf', 'scale=1280:-2',
+    '-c:v', 'libx264', '-preset', 'slow', '-crf', '30',
+    '-pix_fmt', 'yuv420p', '-movflags', '+faststart',
+    path.join(video, 'trailer.mp4'),
+  ]);
+  const still = path.join(CACHE, 'shared-trailer.png');
+  ffmpeg(['-ss', '0.3', '-i', trailer, '-frames:v', '1', still]);
+  await variants(still, path.join(img, 'trailer'), [640, 1280]);
 
   console.log('Posiciones y minimapa');
   for (const lane of LANES) {

@@ -20,6 +20,7 @@ import { initMusic } from './modules/music';
 import { initTerritory } from './modules/territory';
 import { initSelector } from './modules/selector';
 import { initRanked } from './modules/ranked';
+import { initIntro } from './modules/intro';
 import { initHero, initScrollEffects } from './modules/motion';
 import { $, reducedMotion } from './modules/dom';
 
@@ -31,7 +32,9 @@ async function boot(): Promise<void> {
   //    reducir el movimiento, la página queda estática y completa: nada
   //    depende de una animación para poder leerse.
   renderHero();
-  if (!reducedMotion) initHero();
+  // Si hay tráiler de entrada, la portada espera a que se cierre para animarse.
+  const gate = initIntro();
+  if (!reducedMotion) initHero(gate);
 
   // 2. Contenido que sale de los datos del campeón. Entre bloque y bloque se
   //    cede el hilo principal para no trabar el navegador mientras carga.

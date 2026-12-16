@@ -72,7 +72,11 @@
 
 .hero__title span {
   display: inline-block;
-  padding-block: 0.05em;
+  /* El degradado solo se pinta dentro de la caja de cada letra: se le da aire a
+     los lados (compensado con margen negativo) para que no recorte las curvas
+     que sobresalen, como la de la C. */
+  padding: 0.05em 0.08em;
+  margin-inline: -0.08em;
   background: linear-gradient(180deg, #fff 12%, var(--mist-bright) 50%, var(--mist) 80%, var(--mist-deep) 112%);
   -webkit-background-clip: text;
   background-clip: text;

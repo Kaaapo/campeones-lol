@@ -37,7 +37,7 @@ function smoothScroll(): void {
   gsap.ticker.lagSmoothing(0);
 }
 
-function hero(): void {
+function hero(gate: Promise<void>): void {
   const letters = $$('.hero__title span');
   const fades = $$('[data-hero-fade]');
 
@@ -68,10 +68,22 @@ function hero(): void {
     .fromTo(fades, { y: 26, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 1.1, stagger: 0.12 }, 0.4);
 
   // El título entra cuando su tipografía ya cargó (con un tope, por si tarda).
-  // Si se viene del selector, primero se levanta el telón.
-  void Promise.race([document.fonts.ready, new Promise((resolve) => setTimeout(resolve, 600))]).then(() =>
-    gsap.delayedCall(arrive(), () => intro.play()),
-  );
+  // Si se viene del selector, el telón no se levanta hasta que también esté la
+  // imagen de portada: así el campeón nuevo aparece ya con su letra y su arte,
+  // sin cambios a la vista. Y si hay tráiler de entrada, se espera a que cierre.
+  const root = document.documentElement;
+  const arriving = root.classList.contains('arriving');
+  const family = getComputedStyle(root).getPropertyValue('--font-display').split(',')[0].trim();
+  const font = document.fonts.load(`700 1em ${family}`).catch(() => {});
+  const image = new Promise<void>((resolve) => {
+    const img = $<HTMLImageElement>('.hero__img');
+    if (img.complete) return resolve();
+    img.addEventListener('load', () => resolve(), { once: true });
+    img.addEventListener('error', () => resolve(), { once: true });
+  });
+  const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+  const ready = Promise.race([Promise.all([font, arriving ? image : null]), wait(arriving ? 1800 : 600)]);
+  void Promise.all([ready, gate]).then(() => gsap.delayedCall(arrive(), () => intro.play()));
 
   // Profundidad al bajar: la imagen se queda atrás, el texto se desvanece y
   // las letras del título se separan.
@@ -357,10 +369,10 @@ function cursor(): void {
 }
 
 /** Lo que se ve al abrir la página: se prepara de inmediato. */
-export function initHero(): void {
+export function initHero(gate: Promise<void>): void {
   gsap.registerPlugin(ScrollTrigger, SplitText);
   smoothScroll();
-  hero();
+  hero(gate);
   cursor();
 }
 

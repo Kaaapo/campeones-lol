@@ -239,9 +239,9 @@ export const zoe: Champion = {
   ],
 
   theme: {
-    youtubeId: 'ozYIo2O2b6E',
+    soundcloud: 359019290,
     title: 'Zoe, the Aspect of Twilight',
-    note: 'Música oficial de League of Legends · Riot Games',
+    note: 'Tema oficial · League of Legends en SoundCloud',
   },
 
   footer: 'Un encuentro con Zoe puede ser alegre, pero siempre hay algo más detrás.',

@@ -249,9 +249,9 @@ export const zeri: Champion = {
   ],
 
   theme: {
-    youtubeId: 'jDXCgs5SRfw',
+    soundcloud: 1200320707,
     title: 'Zeri, The Spark of Zaun',
-    note: 'Tema oficial del campeón · Riot Games',
+    note: 'Tema oficial · League of Legends en SoundCloud',
   },
 
   footer: 'Defiende a tu comunidad y esta luchará contigo.',

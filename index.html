@@ -45,12 +45,32 @@
         if (!matchMedia('(prefers-reduced-motion: reduce)').matches) root.classList.add('motion');
 
         // Si se viene de elegir campeón, la página arranca tapada por el telón.
+        // Si es la primera visita de la sesión, en escritorio, por el tráiler.
+        var trailer = false;
         try {
           if (sessionStorage.getItem('llegada')) {
             sessionStorage.removeItem('llegada');
             root.classList.add('arriving');
+          } else if (
+            !sessionStorage.getItem('trailer') &&
+            !location.hash &&
+            root.classList.contains('motion') &&
+            matchMedia('(min-width: 761px)').matches &&
+            !(navigator.connection && navigator.connection.saveData)
+          ) {
+            trailer = true;
+            root.classList.add('intro-on');
           }
+          sessionStorage.setItem('trailer', '1');
         } catch (error) {}
+        if (trailer) {
+          var poster = document.createElement('link');
+          poster.rel = 'preload';
+          poster.as = 'image';
+          poster.type = 'image/avif';
+          poster.href = 'img/shared/trailer-1280.avif';
+          document.head.appendChild(poster);
+        }
 
         var hero = document.createElement('link');
         hero.rel = 'preload';
@@ -79,6 +99,35 @@
     <div class="cursor cursor--ring" aria-hidden="true" data-cursor-ring><i></i></div>
     <div class="cursor cursor--dot" aria-hidden="true" data-cursor-dot><i></i></div>
 
+    <!-- Tráiler de entrada (lo muestra el script del <head> con la clase intro-on) -->
+    <div class="intro" role="dialog" aria-modal="true" aria-label="Tráiler de League of Legends" data-intro data-lenis-prevent>
+      <header class="intro__head">
+        <p class="eyebrow">League of Legends</p>
+        <p class="intro__title">Bienvenido a Runaterra</p>
+      </header>
+      <div class="intro__frame">
+        <video
+          class="intro__video"
+          muted
+          playsinline
+          preload="none"
+          width="1280"
+          height="640"
+          poster="/img/shared/trailer-1280.avif"
+          aria-label="Escenas de las cinemáticas y de las partidas de League of Legends"
+          data-intro-video
+        ></video>
+      </div>
+      <footer class="intro__foot">
+        <div class="intro__progress" aria-hidden="true"><i data-intro-progress></i></div>
+        <p class="intro__credit">Video del sitio oficial de League of Legends · Riot Games</p>
+        <button class="intro__skip" type="button" data-intro-skip>
+          <span data-intro-skip-label>Entrar</span>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6" /></svg>
+        </button>
+      </footer>
+    </div>
+
     <!-- Telón del cambio de campeón -->
     <div class="curtain" aria-hidden="true" data-curtain><p data-curtain-name></p></div>
 
@@ -96,10 +145,20 @@
         <a href="#aspectos">Aspectos</a>
         <a href="#rankeds">Rankeds</a>
       </nav>
-      <button class="sound" type="button" aria-pressed="false" data-sound>
-        <span class="sound__bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
-        <span class="sound__label">Sonido</span>
-      </button>
+      <div class="theme theme--ambient" data-ambient>
+        <button class="sound" type="button" aria-pressed="false" data-sound>
+          <span class="sound__bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+          <span class="sound__label">Sonido</span>
+        </button>
+        <!-- Volumen del ambiente y los efectos: aparece al pasar por el botón o al encenderlo -->
+        <div class="volume volume--pop">
+          <button class="volume__mute" type="button" aria-label="Silenciar el sonido ambiente" aria-pressed="false" data-ambient-mute>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z" /><path class="volume__waves" d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11" /><path class="volume__cross" d="m15.5 9.5 5 5m0-5-5 5" /></svg>
+          </button>
+          <input type="range" min="0" max="100" step="1" value="45" aria-label="Volumen del sonido ambiente y los efectos" data-ambient-range />
+          <output data-ambient-value>45</output>
+        </div>
+      </div>
       <div class="theme" data-theme>
         <button class="sound sound--music" type="button" aria-pressed="false" aria-label="Tema oficial: reproducir o pausar la música" data-music-toggle>
           <svg class="sound__note" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l11-2v13" /><circle cx="6.5" cy="18" r="2.5" /><circle cx="17.5" cy="16" r="2.5" /></svg>
@@ -135,6 +194,10 @@
             <li><span>Posición</span><b data-t="hero.position"></b></li>
             <li><span>Dificultad</span><b data-t="hero.difficulty"></b></li>
           </ul>
+          <button class="hero__trailer" type="button" aria-haspopup="dialog" data-hero-fade data-intro-open>
+            <i aria-hidden="true"></i>
+            Ver tráiler del juego
+          </button>
         </div>
 
         <a class="hero__scroll" href="#campeon" data-hero-fade>
@@ -367,7 +430,7 @@
           <div class="music__player" data-music-player>
             <div class="music__bar">
               <span>Tema oficial · <span data-t="name"></span></span>
-              <button type="button" aria-label="Devolver el video a su sección" data-music-dock>
+              <button type="button" aria-label="Devolver el reproductor a su sección" data-music-dock>
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H4v5M15 20h5v-5M4 4l6 6M20 20l-6-6" /></svg>
               </button>
               <button type="button" aria-label="Detener la música y cerrar la ventana" data-music-stop>
@@ -386,7 +449,7 @@
             </div>
           </div>
           <p class="music__away">
-            El video está en la ventana pequeña.
+            El reproductor está en la ventana pequeña.
             <button type="button" data-music-dock>Traerlo de vuelta aquí</button>
           </p>
         </div>
@@ -394,7 +457,7 @@
         <div class="music__actions">
           <button class="music__mini" type="button" aria-pressed="false" data-music-mini>
             <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="1.5" /><rect x="12" y="11" width="7" height="6" rx="1" /></svg>
-            <span data-music-mini-label>Ver en pequeño mientras recorres la página</span>
+            <span data-music-mini-label>Llevarlo en pequeño mientras recorres la página</span>
           </button>
           <div class="volume volume--row" data-volume>
             <button class="volume__mute" type="button" aria-label="Silenciar el tema" aria-pressed="false" data-volume-mute>
@@ -405,8 +468,8 @@
           </div>
         </div>
         <p class="music__note" data-reveal>
-          El botón «Tema» de la barra superior hace sonar solo la música. El video se reproduce aquí, desde un canal
-          oficial de League of Legends en YouTube.
+          El botón «Tema» de la barra superior hace sonar la música desde cualquier parte de la página. Se reproduce
+          desde la cuenta oficial de League of Legends en SoundCloud.
         </p>
       </section>
 
@@ -532,7 +595,7 @@
           gestión de las propiedades de Riot Games. League of Legends, sus campeones y todo el arte y los textos
           asociados son marcas comerciales o marcas registradas de Riot Games, Inc.
         </p>
-        <p class="footer__tech">Hecho con TypeScript, Vite, GSAP, Lenis, WebGL y Web Audio · Arte, voz y datos: Data Dragon y Community Dragon · Música: canales oficiales de League of Legends</p>
+        <p class="footer__tech">Hecho con TypeScript, Vite, GSAP, Lenis, WebGL y Web Audio · Arte, voz y datos: Data Dragon y Community Dragon · Música: cuenta oficial de League of Legends en SoundCloud</p>
       </div>
     </footer>
   </body>

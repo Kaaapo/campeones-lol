@@ -249,9 +249,9 @@ export const viego: Champion = {
   ],
 
   theme: {
-    youtubeId: 'TCQ9MEZL1Y4',
+    soundcloud: 1047893254,
     title: 'Viego, The Ruined King',
-    note: 'Tema oficial del campeón · Riot Games',
+    note: 'Tema oficial · League of Legends en SoundCloud',
   },
 
   footer: 'Su reinado es uno de terror. Su amor es eterno.',

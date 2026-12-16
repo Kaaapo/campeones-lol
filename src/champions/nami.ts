@@ -245,9 +245,9 @@ export const nami: Champion = {
   ],
 
   theme: {
-    youtubeId: 'yeyN_lMTppQ',
+    soundcloud: 70403561,
     title: 'Nami, the Tidecaller',
-    note: 'Música oficial de League of Legends · Riot Games',
+    note: 'Tema oficial · League of Legends en SoundCloud',
   },
 
   footer: 'Yo decido lo que traerá la marea.',

@@ -1,21 +1,48 @@
 // Banda sonora: el tema oficial del campeón, con el reproductor incrustado de
-// YouTube desde un canal oficial de League of Legends. No se copia el archivo de
-// música: lo sirve la propia Riot, que es quien tiene los derechos.
+// SoundCloud desde la cuenta oficial de League of Legends. No se copia el
+// archivo de música: lo sirve la propia Riot, que es quien tiene los derechos.
+// (Antes sonaba desde YouTube, que antepone anuncios a la pista.)
 //
-//   · El botón «Tema» de la barra solo hace sonar o pausa la música: el video
-//     se queda en su sección, al final de la página, reproduciéndose allí.
-//   · En la sección se puede ver el video en su sitio o pasarlo a una ventana
-//     pequeña que flota en una esquina mientras se recorre la página.
+//   · El botón «Tema» de la barra hace sonar o pausa la música.
+//   · En la sección está el reproductor, que puede pasar a una ventana pequeña
+//     que flota en una esquina mientras se recorre la página.
 //
 // El reproductor es uno solo y nunca se mueve dentro del documento (moverlo lo
 // recargaría y cortaría la música): la ventana pequeña es el mismo elemento
-// con `position: fixed`. Nada de YouTube se carga hasta que la persona lo pide.
+// con `position: fixed`. Nada de SoundCloud se carga hasta que la persona lo pide.
 import { champion } from '../champions';
 import { setMusic } from './audio';
 import { $, $$ } from './dom';
 
-const ORIGIN = 'https://www.youtube-nocookie.com';
+const WIDGET = 'https://w.soundcloud.com';
 const VOLUME_KEY = 'viego-volumen-tema';
+
+/** Lo que se usa de la API del reproductor de SoundCloud (w.soundcloud.com/player/api.js). */
+interface Widget {
+  bind(event: string, listener: () => void): void;
+  play(): void;
+  pause(): void;
+  setVolume(volume: number): void;
+}
+declare global {
+  interface Window {
+    SC?: { Widget: ((frame: HTMLIFrameElement) => Widget) & { Events: Record<'READY' | 'PLAY' | 'PAUSE' | 'FINISH' | 'ERROR', string> } };
+  }
+}
+
+/** Carga la API del reproductor la primera vez que hace falta. */
+let api: Promise<void> | undefined;
+const loadApi = (): Promise<void> =>
+  (api ??= new Promise((resolve, reject) => {
+    const script = document.createElement('script');
+    script.src = `${WIDGET}/player/api.js`;
+    script.onload = () => resolve();
+    script.onerror = () => {
+      api = undefined;
+      reject(new Error('No se pudo cargar el reproductor'));
+    };
+    document.head.append(script);
+  }));
 
 export function initMusic(): void {
   const section = $('#musica');
@@ -26,9 +53,9 @@ export function initMusic(): void {
   const miniLabel = $('[data-music-mini-label]', section);
 
   let iframe: HTMLIFrameElement | undefined;
+  let widget: Widget | undefined;
   let playing = false;
   let mini = false;
-  let heard = false; // el reproductor ya contestó alguna vez
   let fallback = 0;
 
   const setPlaying = (value: boolean) => {
@@ -44,13 +71,8 @@ export function initMusic(): void {
     player.classList.toggle('is-mini', mini);
     section.classList.toggle('has-mini', mini);
     miniButton.setAttribute('aria-pressed', String(mini));
-    miniLabel.textContent = mini ? 'Devolver el video a esta sección' : 'Ver en pequeño mientras recorres la página';
+    miniLabel.textContent = mini ? 'Devolver el reproductor a esta sección' : 'Llevarlo en pequeño mientras recorres la página';
   };
-
-  /** Envía una orden al reproductor de YouTube (su API funciona por mensajes). */
-  const send = (message: object) => iframe?.contentWindow?.postMessage(JSON.stringify(message), ORIGIN);
-  const command = (func: 'playVideo' | 'pauseVideo' | 'setVolume' | 'mute' | 'unMute', args: number[] = []) =>
-    send({ event: 'command', func, args });
 
   // ───── Volumen ─────
   // Hay dos controles (junto al botón «Tema» y en la sección) que muestran
@@ -62,7 +84,6 @@ export function initMusic(): void {
   }));
   let volume = 70;
   let muted = false;
-  let sentAt = 0; // cuándo se envió el último cambio, para no pisarlo con un eco del reproductor
   try {
     const stored = Number(localStorage.getItem(VOLUME_KEY) ?? NaN);
     if (stored >= 0 && stored <= 100) volume = stored;
@@ -80,11 +101,7 @@ export function initMusic(): void {
     }
   };
 
-  const applyVolume = () => {
-    sentAt = performance.now();
-    command('setVolume', [muted ? 0 : volume]);
-    command(muted || volume === 0 ? 'mute' : 'unMute');
-  };
+  const applyVolume = () => widget?.setVolume(muted ? 0 : volume);
 
   for (const control of controls) {
     control.range.addEventListener('input', () => {
@@ -109,58 +126,37 @@ export function initMusic(): void {
 
   const load = () => {
     const frame = document.createElement('iframe');
-    frame.src = `${ORIGIN}/embed/${champion.theme.youtubeId}?autoplay=1&rel=0&playsinline=1&enablejsapi=1&origin=${encodeURIComponent(location.origin)}`;
+    const track = encodeURIComponent(`https://api.soundcloud.com/tracks/${champion.theme.soundcloud}`);
+    const color = encodeURIComponent(champion.skins[0].accent);
+    frame.src = `${WIDGET}/player/?url=${track}&auto_play=true&visual=true&color=${color}&show_comments=false&show_teaser=false&hide_related=true&show_reposts=false&sharing=false&buying=false&download=false`;
     frame.title = `${champion.theme.title}, tema oficial`;
-    frame.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
-    frame.referrerPolicy = 'strict-origin-when-cross-origin';
-    // Se le pide al reproductor que avise de sus cambios de estado, e insiste
-    // hasta que conteste: puede tardar un momento en estar listo.
-    let tries = 0;
-    const listen = () => {
-      send({ event: 'listening', id: 'viego', channel: 'widget' });
-      if (!heard && ++tries < 25) setTimeout(listen, 400);
-    };
-    frame.addEventListener('load', listen);
+    frame.allow = 'autoplay; encrypted-media';
     iframe = frame;
     screen.append(frame);
     screen.classList.add('is-loaded');
+
+    void loadApi()
+      .then(() => {
+        const { Widget } = window.SC!;
+        const player = Widget(frame);
+        player.bind(Widget.Events.READY, () => {
+          widget = player;
+          applyVolume();
+          player.play(); // por si el navegador no dejó que arrancara solo
+        });
+        player.bind(Widget.Events.PLAY, () => {
+          setPlaying(true);
+          applyVolume();
+        });
+        for (const event of [Widget.Events.PAUSE, Widget.Events.FINISH, Widget.Events.ERROR]) {
+          player.bind(event, () => setPlaying(false));
+        }
+      })
+      .catch(() => {
+        // Sin la API no se puede mandar sobre el reproductor, pero sigue ahí
+        // para usarlo a mano.
+      });
   };
-
-  window.addEventListener('message', (event) => {
-    if (event.origin !== ORIGIN || !iframe || event.source !== iframe.contentWindow) return;
-    let info: { playerState?: unknown; volume?: unknown; muted?: unknown } | undefined;
-    try {
-      info = JSON.parse(String(event.data))?.info;
-    } catch {
-      return;
-    }
-    // En cuanto el reproductor contesta por primera vez, se le pone nuestro volumen.
-    if (!heard) {
-      heard = true;
-      applyVolume();
-    }
-    if (!info) return;
-
-    // 1 = reproduciendo, 3 = cargando; lo demás es pausa, fin o sin empezar.
-    const state = info.playerState;
-    if (typeof state === 'number') {
-      const wasPlaying = playing;
-      setPlaying(state === 1 || state === 3);
-      if (playing && !wasPlaying) applyVolume();
-    }
-
-    // Si la persona cambia el volumen con los controles del propio video, los
-    // deslizadores lo reflejan.
-    if (typeof info.volume === 'number' && performance.now() - sentAt > 900) {
-      const isMuted = info.muted === true;
-      const theirs = Math.round(info.volume);
-      if (isMuted !== muted || (!isMuted && theirs !== volume)) {
-        muted = isMuted;
-        if (!isMuted) volume = theirs;
-        renderVolume();
-      }
-    }
-  });
 
   // El control de volumen de la barra se asoma unos segundos al empezar a sonar.
   const themeControl = $('[data-theme]');
@@ -174,21 +170,21 @@ export function initMusic(): void {
 
   const play = () => {
     peekVolume();
-    if (iframe) command('playVideo');
-    else load();
+    if (!iframe) load();
+    else widget?.play();
     // Algunos navegadores no dejan arrancar el sonido desde fuera del
     // reproductor. Si no empieza, se muestra la ventana pequeña para que la
     // persona pulse reproducir ahí.
     clearTimeout(fallback);
-    fallback = window.setTimeout(() => !playing && !mini && setMini(true), 4500);
+    fallback = window.setTimeout(() => !playing && !mini && setMini(true), 9000);
   };
 
   const pause = () => {
     clearTimeout(fallback);
-    command('pauseVideo');
+    widget?.pause();
   };
 
-  // Barra superior: solo música.
+  // Barra superior.
   toggle.addEventListener('click', () => (playing ? pause() : play()));
 
   // Sección: reproducir en su sitio, pasar a la ventana pequeña o devolverlo.

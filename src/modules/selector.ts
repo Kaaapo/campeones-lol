@@ -9,15 +9,51 @@ import gsap from 'gsap';
 import { champion, champions, championUrl, roster } from '../champions';
 import type { Champion, ChampionId } from '../champions/types';
 import { sfx } from './audio';
-import { $, $$, picture, reducedMotion } from './dom';
+import { $, $$, asset, picture, reducedMotion } from './dom';
 import { lockScroll } from './motion';
 
 const root = document.documentElement;
 const accent = (c: Champion) => c.skins[0].accent;
 
+/**
+ * Pide por adelantado la imagen de portada de un campeón (la misma variante que
+ * elegirá su página), para que al llegar ya esté en caché.
+ */
+const warmed = new Set<ChampionId>();
+function warmHero(id: ChampionId): void {
+  if (warmed.has(id) || id === champion.id) return;
+  warmed.add(id);
+  const image = new Image();
+  image.sizes = '100vw';
+  image.srcset = [960, 1440, 1900].map((width) => `${asset(`img/${id}/hero-${width}.avif`)} ${width}w`).join(', ');
+}
+
+/**
+ * Trae las tipografías de los demás campeones. Sin esto, al cambiar de campeón
+ * la página nueva se veía un instante con otra letra. Se hace una sola vez:
+ * pasados unos segundos (para no competir con la carga de la portada) o antes,
+ * si la persona abre el selector o pasa por un campeón.
+ */
+let fontsWarmed = false;
+function warmFonts(): void {
+  if (fontsWarmed) return;
+  fontsWarmed = true;
+  for (const link of $$<HTMLLinkElement>('link[data-font]')) {
+    if (link.dataset.font === champion.id) continue;
+    const hint = document.createElement('link');
+    hint.rel = 'prefetch';
+    hint.as = 'font';
+    hint.type = 'font/woff2';
+    hint.crossOrigin = 'anonymous';
+    hint.href = link.href;
+    document.head.append(hint);
+  }
+}
+
 /** Sale hacia la página de otro campeón, con el telón abriéndose desde el punto pulsado. */
 function leave(target: Champion, x: number, y: number): void {
   const url = championUrl(target.id);
+  warmHero(target.id);
   if (reducedMotion) {
     location.href = url;
     return;
@@ -25,8 +61,9 @@ function leave(target: Champion, x: number, y: number): void {
   const curtain = $('[data-curtain]');
   const name = $('[data-curtain-name]', curtain);
   curtain.style.setProperty('--c', accent(target));
+  curtain.dataset.to = target.id; // el nombre va con la tipografía del campeón elegido
   name.textContent = target.name;
-  sfx('swell');
+  sfx('lock');
   gsap.fromTo(
     curtain,
     { clipPath: `circle(0% at ${x}px ${y}px)`, autoAlpha: 1 },
@@ -133,7 +170,8 @@ export function initSelector(): void {
     lockScroll(open);
     for (const el of outside) el.inert = open;
     if (open) {
-      sfx('whoosh');
+      warmFonts();
+      sfx('open');
       $<HTMLAnchorElement>('.pick.is-current', picker).focus({ preventScroll: true });
       if (!reducedMotion) {
         gsap.fromTo(picker, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.35, ease: 'power2.out' });
@@ -144,6 +182,7 @@ export function initSelector(): void {
         );
       }
     } else {
+      sfx('close');
       opener.focus({ preventScroll: true });
     }
   };
@@ -182,6 +221,17 @@ export function initSelector(): void {
     const rect = link.getBoundingClientRect();
     leave(target, event.clientX || rect.left + rect.width / 2, event.clientY || rect.top + rect.height / 2);
   });
+
+  // Con solo pasar por un campeón ya se va pidiendo su portada.
+  document.addEventListener('pointerover', (event) => {
+    const link = (event.target as Element).closest<HTMLAnchorElement>('[data-champion-link]');
+    if (!link) return;
+    warmFonts();
+    warmHero(link.dataset.championLink as ChampionId);
+  });
+  const later = () => window.setTimeout(warmFonts, 6000);
+  if (document.readyState === 'complete') later();
+  else window.addEventListener('load', later, { once: true });
 
   // Al volver con «atrás», el navegador puede restaurar la página con el telón puesto.
   window.addEventListener('pageshow', (event) => {

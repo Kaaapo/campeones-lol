@@ -212,6 +212,17 @@
   line-height: 1.02;
 }
 
+/* Fredoka es tan redonda y gruesa que, pegadas, las letras de un numeral
+   romano se funden en una sola mancha: se separan y se afinan. */
+[data-champion='zoe'] .chapter__num {
+  font-weight: 500;
+  letter-spacing: 0.14em;
+}
+
+[data-champion='zoe'] .chapter:nth-child(odd) .chapter__num {
+  margin-right: -0.14em; /* el espacio tras la última letra no debe descuadrarlo */
+}
+
 [data-champion='zeri'] :is(.title, .abilities__name, .skins__name, .region__name, .place__title, .chapter__title, .subtitle, .scene__line, .footer__line) {
   text-transform: uppercase;
   letter-spacing: 0.02em;
@@ -851,6 +862,31 @@
     var(--abyss);
   visibility: hidden;
   pointer-events: none;
+}
+
+/* Al salir, el nombre del campeón elegido ya va escrito con su tipografía. */
+.curtain[data-to='viego'] {
+  --font-display: 'Cinzel Variable', 'Cinzel', 'Trajan Pro', 'Times New Roman', serif;
+}
+
+.curtain[data-to='zoe'] {
+  --font-display: 'Fredoka Variable', 'Fredoka', 'Trebuchet MS', sans-serif;
+}
+
+.curtain[data-to='zeri'] {
+  --font-display: 'Oxanium Variable', 'Oxanium', 'Segoe UI', sans-serif;
+}
+
+.curtain[data-to='kayn'] {
+  --font-display: 'Teko Kayn', 'Teko Fallback', 'Arial Narrow', sans-serif;
+}
+
+.curtain[data-to='jayce'] {
+  --font-display: 'Josefin Sans Variable', 'Josefin Sans', 'Century Gothic', sans-serif;
+}
+
+.curtain[data-to='nami'] {
+  --font-display: 'Cormorant Nami', 'Cormorant', 'Iowan Old Style', Georgia, serif;
 }
 
 /* La página a la que se llega empieza tapada; el script levanta el telón. */

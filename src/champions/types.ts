@@ -149,7 +149,8 @@ export interface Champion {
   stats: Stat[];
   skins: Skin[];
 
-  theme: { youtubeId: string; title: string; note: string };
+  /** Tema oficial: id de la pista en la cuenta de League of Legends en SoundCloud. */
+  theme: { soundcloud: number; title: string; note: string };
   footer: string;
 
   /** Colores de la niebla de la portada. */

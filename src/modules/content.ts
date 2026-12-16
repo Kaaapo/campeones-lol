@@ -123,12 +123,13 @@ export function renderContent(): void {
 
   $('[data-patch]').textContent = PATCH;
 
+  // Carátula del tema: el arte del campeón, hasta que se pide el reproductor.
   $('[data-music-cover]').innerHTML = picture({
-    name: `${c.id}/tema`,
-    widths: [640, 1280],
+    name: `${c.id}/splash-${c.skins[0].id}`,
+    widths: [640, 1215],
     sizes: '(max-width: 760px) 100vw, min(92vw, 960px)',
-    alt: `Carátula del tema oficial de ${c.name}`,
-    width: 1280,
-    height: 720,
+    alt: '',
+    width: 1215,
+    height: 717,
   });
 }

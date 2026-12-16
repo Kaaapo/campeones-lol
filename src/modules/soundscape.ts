@@ -6,13 +6,53 @@
 //   · Viento: ruido rosa por un filtro cuya frecuencia sube y baja lentamente.
 //   · Eventos dispersos: espectros lejanos (Viego), campanillas (Zoe) o
 //     chispazos (Zeri), más un zumbido eléctrico continuo en el caso de Zeri.
-//   · Efectos breves para las interacciones y la escena fijada.
+//   · Efectos sintetizados para la escena fijada.
+//
+// Las interacciones, en cambio, suenan con los efectos del propio juego: los
+// de la interfaz del cliente, los del mapa de Runaterra y el del ascenso de
+// cada rango. Son archivos pequeños que se descargan al encender el sonido.
 //
 // Todo pasa por una reverberación generada (ruido que decae) y un limitador.
 
 import type { SoundConfig } from '../champions/types';
+import { asset } from './dom';
 
-export type Sfx = 'hover' | 'click' | 'slash' | 'impact' | 'whoosh' | 'shatter' | 'swell';
+export type Sfx =
+  | 'hover'
+  | 'click'
+  | 'tab'
+  | 'confirm'
+  | 'next'
+  | 'prev'
+  | 'open'
+  | 'close'
+  | 'lock'
+  | 'pin'
+  | 'region'
+  | 'zoom'
+  | 'impact'
+  | 'shatter'
+  | 'swell';
+
+/**
+ * Efectos grabados (archivo en `audio/shared/`) y la ganancia que los deja a
+ * un nivel parejo: los originales van desde un susurro hasta casi el tope.
+ */
+const SAMPLES: Partial<Record<Sfx, number>> = {
+  hover: 2.4,
+  click: 0.7,
+  tab: 0.6,
+  confirm: 0.6,
+  next: 1.5,
+  prev: 1.5,
+  open: 0.55,
+  close: 0.5,
+  lock: 0.4,
+  pin: 1.3,
+  region: 0.8,
+  zoom: 1.1,
+};
+const RANK_GAIN = 0.3;
 
 interface ToneOptions {
   type?: OscillatorType;
@@ -47,8 +87,13 @@ export class Soundscape {
   private readonly reverb = this.ctx.createGain();
   private readonly noise = this.pinkNoise(4);
 
+  private readonly buffers = new Map<string, AudioBuffer>();
+  private readonly loading = new Map<string, Promise<void>>();
+  private rankSource?: AudioBufferSourceNode;
+
   private active = false;
   private ambient = true;
+  private volume = 0.5;
   private spectreTimer = 0;
   private heartTimer = 0;
   private heartRate = 0; // 0 = sin latido
@@ -72,6 +117,13 @@ export class Soundscape {
     this.drone();
     this.wind();
     if (config.hum) this.hum(config.hum);
+    for (const name of Object.keys(SAMPLES)) void this.fetchSample(name);
+  }
+
+  /** Volumen general, de 0 a 1. */
+  setVolume(value: number): void {
+    this.volume = value;
+    if (this.active) this.master.gain.setTargetAtTime(value * 0.9, this.ctx.currentTime, 0.05);
   }
 
   /** Enciende o apaga todo con un fundido; apagado, el motor de audio se suspende. */
@@ -79,13 +131,14 @@ export class Soundscape {
     const { ctx, master } = this;
     this.active = on;
     master.gain.cancelScheduledValues(ctx.currentTime);
-    master.gain.setTargetAtTime(on ? 0.9 : 0, ctx.currentTime, on ? 0.9 : 0.12);
+    master.gain.setTargetAtTime(on ? this.volume * 0.9 : 0, ctx.currentTime, on ? 0.9 : 0.12);
     clearTimeout(this.spectreTimer);
     if (on) {
       void ctx.resume();
       this.spectreTimer = window.setTimeout(this.spectre, 1800);
     } else {
       this.setHeartRate(0);
+      this.rankSource?.stop();
       window.setTimeout(() => !this.active && void ctx.suspend(), 700);
     }
   }
@@ -124,25 +177,16 @@ export class Soundscape {
 
   play(name: Sfx): void {
     if (!this.active) return;
+    const gain = SAMPLES[name];
+    if (gain !== undefined) {
+      this.sample(name, gain);
+      return;
+    }
     switch (name) {
-      case 'hover':
-        this.burst({ from: 3200, to: 4200, q: 3, decay: 0.07, gain: 0.05 });
-        break;
-      case 'click':
-        this.tone(320, { type: 'triangle', to: 170, decay: 0.09, gain: 0.12, wet: 0.2 });
-        break;
-      case 'slash': // tajo de espada: silbido que sube y un timbre metálico breve
-        this.burst({ from: 700, to: 5200, q: 1.4, attack: 0.02, decay: 0.3, gain: 0.34, wet: 0.5 });
-        this.tone(2217, { decay: 0.7, gain: 0.022, delay: 0.08, wet: 0.9 });
-        this.tone(3136, { decay: 0.5, gain: 0.014, delay: 0.08, wet: 0.9 });
-        break;
-      case 'impact': // Rompecorazones: golpe grave y onda que se aleja
+      case 'impact': // el punto de quiebre de la escena: golpe grave y onda que se aleja
         this.tone(130, { to: 34, decay: 0.9, gain: 0.8, wet: 0.4 });
         this.tone(260, { type: 'triangle', to: 70, decay: 0.45, gain: 0.22, wet: 0.4 });
         this.burst({ from: 2400, to: 180, q: 0.7, decay: 0.8, gain: 0.3, wet: 0.7 });
-        break;
-      case 'whoosh': // cambio de aspecto
-        this.burst({ from: 300, to: 2200, q: 1, attack: 0.35, decay: 0.7, gain: 0.22, wet: 0.6 });
         break;
       case 'shatter': // el corazón se parte: cristales que caen
         this.burst({ from: 6000, to: 1800, q: 0.8, decay: 0.25, gain: 0.3, wet: 0.6 });
@@ -160,6 +204,48 @@ export class Soundscape {
         this.tone(55, { type: 'sawtooth', to: 110, attack: 1.4, decay: 2.6, gain: 0.07, wet: 0.6 });
         break;
     }
+  }
+
+  /** El sonido del ascenso a un rango. Se descarga la primera vez que hace falta. */
+  rank(id: string): void {
+    if (!this.active) return;
+    const name = `rango-${id}`;
+    const wanted = (this.rankWanted = name);
+    void this.fetchSample(name).then(() => {
+      // Si entretanto se eligió otro rango o se apagó el sonido, este ya no toca.
+      if (!this.active || this.rankWanted !== wanted) return;
+      this.rankSource?.stop();
+      this.rankSource = this.sample(name, RANK_GAIN);
+    });
+  }
+  private rankWanted = '';
+
+  // ───── Efectos grabados ─────
+
+  private fetchSample(name: string): Promise<void> {
+    let job = this.loading.get(name);
+    if (!job) {
+      job = fetch(asset(`audio/shared/${name}.mp3`))
+        .then((response) => response.arrayBuffer())
+        .then((data) => this.ctx.decodeAudioData(data))
+        .then((buffer) => void this.buffers.set(name, buffer))
+        .catch(() => void this.loading.delete(name)); // sin red: se reintenta la próxima vez
+      this.loading.set(name, job);
+    }
+    return job;
+  }
+
+  /** Reproduce un efecto ya descargado; si aún no llegó, no suena. */
+  private sample(name: string, level: number): AudioBufferSourceNode | undefined {
+    const buffer = this.buffers.get(name);
+    if (!buffer) return undefined;
+    const source = this.ctx.createBufferSource();
+    source.buffer = buffer;
+    const gain = this.ctx.createGain();
+    gain.gain.value = level;
+    source.connect(gain).connect(this.master);
+    source.start();
+    return source;
   }
 
   // ───── Capas del ambiente ─────
